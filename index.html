@@ -584,11 +584,10 @@
 
     function initMap() {
       mapInstance = L.map('jatimMap').setView([-7.65, 112.75], 7);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '© OpenStreetMap © CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19
-      }).addTo(mapInstance);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors',
+  maxZoom: 19
+}).addTo(mapInstance);
       markerLayer = L.layerGroup().addTo(mapInstance);
       updateMapMarkers();
     }
