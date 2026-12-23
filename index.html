@@ -606,12 +606,12 @@
           const srv = serverDataMap[kab];
           const hasData = !!srv;
           const marker = L.circleMarker(coord, {
-            radius: 6,           // Sebelumnya: isActive ? 9 : (hasData ? 8 : 6)
-            fillColor: color,    // Semua warna murni sesuai Wilayah Jatim I–IV
-            color: '#FFFFFF',    // Sebelumnya: isActive ? '#0F2B5B' : '#FFFFFF'
-            weight: 1.5,         // Sebelumnya: isActive ? 3 : 1.5
-            opacity: 1,
-            fillOpacity: 0.9
+            radius: 6,
+  fillColor: hasData ? '#059669' : color,
+  color: '#FFFFFF',
+  weight: 1.5,
+  opacity: 1,
+  fillOpacity: 0.9
           });
 
           const statusHtml = hasData
