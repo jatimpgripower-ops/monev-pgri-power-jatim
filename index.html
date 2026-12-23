@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Monev PGRI POWER Jawa Timur 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Leaflet.js untuk Peta Sebaran Interaktif -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            pgriBlue: '#0F2B5B',
+            pgriRoyal: '#1D4ED8',
+            pgriRed: '#DC2626',
+            pgriCyan: '#06B6D4',
+            pgriGold: '#F59E0B'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #F1F5F9; }
+    .hero-gradient { background: linear-gradient(135deg, #0B1F44 0%, #1D4ED8 60%, #0E7490 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); }
+    #jatimMap { z-index: 10; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-break { page-break-before: always; }
+      .shadow-lg, .shadow-md, .shadow-sm { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="hero-gradient text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-white/95 px-2.5 py-1.5 rounded-xl shadow">
+          <img src="aset/logo_pgri.png" alt="Logo PGRI" class="h-10 w-10 object-contain" onerror="this.style.opacity='0.3'">
+          <div class="h-7 w-px bg-slate-300"></div>
+          <img src="aset/logo_pgri_power.png" alt="Logo PGRI POWER" class="h-10 w-10 object-contain" onerror="this.style.opacity='0.3'">
+        </div>
+        <div>
+          <h1 class="text-base md:text-lg font-extrabold tracking-tight leading-tight">e-Monev PGRI POWER Jawa Timur</h1>
+          <p class="text-xs text-cyan-200 font-medium">Rakor & Evaluasi Wilayah • 21–31 Desember 2026</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="validatorBadge" class="hidden text-xs bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-3 py-1.5 rounded-full font-semibold">
+          Mode Validator Aktif
+        </span>
+        <button onclick="openValidatorModal()" class="text-xs md:text-sm bg-pgriGold hover:bg-amber-400 text-slate-900 font-bold px-3.5 py-2 rounded-xl shadow transition">
+          🔐 Mode Validator
+        </button>
+        <button onclick="window.print()" class="text-xs md:text-sm bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold px-3.5 py-2 rounded-xl transition">
+          🖨️ Cetak / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- NAV TABS -->
+    <div class="bg-slate-900/30 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2 text-xs md:text-sm font-semibold">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg bg-white text-pgriBlue shadow">📊 Dashboard & Peta</button>
+        <button onclick="switchTab('identitas')" id="tab-identitas" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏛️ A. Identitas</button>
+        <button onclick="switchTab('instrumen')" id="tab-instrumen" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📋 B. Instrumen 8 Aspek</button>
+        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏆 C. Skor & Kesimpulan</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KOP KHUSUS PRINT -->
+  <div class="hidden print:block max-w-5xl mx-auto px-6 pt-6 pb-4 border-b-4 border-double border-slate-900">
+    <div class="flex items-center justify-between gap-4">
+      <img src="aset/logo_pgri.png" alt="Logo PGRI" class="h-16 w-16 object-contain">
+      <div class="text-center flex-1">
+        <h2 class="text-lg font-extrabold uppercase tracking-wide">Persatuan Guru Republik Indonesia (PGRI) Provinsi Jawa Timur</h2>
+        <p class="text-sm font-bold text-pgriRoyal">LAPORAN MONITORING DAN EVALUASI PROGRAM PGRI POWER</p>
+        <p class="text-xs text-slate-600">Berdasarkan Surat Tugas Nomor: 370/Tgs/35/JTI/XXIII/2026 • Periode Rakor: 21–31 Desember 2026</p>
+      </div>
+      <img src="aset/logo_pgri_power.png" alt="Logo PGRI POWER" class="h-16 w-16 object-contain">
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+
+    <!-- TAB 1: DASHBOARD, PETA & JADWAL -->
+    <section id="panel-dashboard" class="space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Target Nasional 2029</p>
+          <p class="text-xl md:text-2xl font-extrabold text-pgriBlue mt-1">200.000</p>
+          <p class="text-[11px] md:text-xs text-slate-500 mt-1">Guru Melek AI & Coding</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Cakupan Wilayah</p>
+          <p class="text-xl md:text-2xl font-extrabold text-pgriRoyal mt-1">4 Wilayah</p>
+          <p class="text-[11px] md:text-xs text-slate-500 mt-1">38 Kabupaten/Kota Jatim</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Nilai Akhir Aktif</p>
+          <p id="dashScore" class="text-xl md:text-2xl font-extrabold text-emerald-600 mt-1">0.0</p>
+          <p id="dashCategory" class="text-[11px] md:text-xs font-semibold text-slate-500 mt-1">Belum Dinilai</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Status Data Lokal</p>
+          <p id="dashStatus" class="text-base md:text-lg font-extrabold text-pgriCyan mt-1">Siap Diisi</p>
+          <p id="dashRegionLabel" class="text-[11px] md:text-xs text-slate-500 mt-1 truncate">Pilih Kab/Kota di Tab A</p>
+        </div>
+      </div>
+
+      <!-- PETA SEBARAN JAWA TIMUR -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-pgriBlue">🗺️ Peta Sebaran Wilayah Binaan PGRI POWER Jawa Timur</h2>
+            <p class="text-xs text-slate-500">Klik titik Kabupaten/Kota pada peta untuk melihat Wilayah Binaan dan Koordinator.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Jatim I</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Jatim II</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Jatim III</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Jatim IV</span>
+          </div>
+        </div>
+        <div id="jatimMap" class="w-full h-72 md:h-96 rounded-xl border border-slate-200"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Jadwal Wilayah -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <h2 class="text-base font-bold text-pgriBlue mb-3 flex items-center gap-2">📅 Jadwal Rakor & Monev per Wilayah (21–31 Des 2026)</h2>
+          <div class="space-y-3 text-sm">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center gap-2">
+              <div>
+                <p class="font-bold text-emerald-900">Wilayah Jatim I (Drs. Siswadji, M.Pd, Erman, S.Pd.,M.Pd, Purnomo, S.Pd.,M.M)</p>
+                <p class="text-xs text-emerald-700 mt-0.5">Banyuwangi, Situbondo, Bondowoso, Jember, Lumajang, Kab/Kota Probolinggo, Kab/Kota Pasuruan</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">30 Des 2026</span>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex justify-between items-center gap-2">
+              <div>
+                <p class="font-bold text-amber-900">Wilayah Jatim II (Dr. Dra. Hj. Dwi Retnani Srinarwati, M.Si, H. Tomo, M.Si.,M.Pd., Siti Chomsiyah, S.Pd.,M.M)</p>
+                <p class="text-xs text-amber-700 mt-0.5">Surabaya, Sidoarjo, Gresik, Bangkalan, Sampang, Pamekasan, Sumenep, Lamongan, Bojonegoro, Tuban</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-bold">Menunggu Jadwal</span>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center gap-2">
+              <div>
+                <p class="font-bold text-blue-900">Wilayah Jatim III (Drs. Hariyadi, M.Pd, Dr. Ali Basyah, S.T.,M.T., Drs. Hidayat Machruf, M.Pd)</p>
+                <p class="text-xs text-blue-700 mt-0.5">Kota/Kab Madiun, Magetan, Ngawi, Ponorogo, Pacitan, Nganjuk, Jombang, Kab/Kota Mojokerto</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">Menunggu Jadwal</span>
+            </div>
+            <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 flex justify-between items-center gap-2">
+              <div>
+                <p class="font-bold text-purple-900">Wilayah Jatim IV (Munthohar, S.Pd.,M.Si., Dr. Lailatul Musyarofah, M.Pd, Drs. Sutopo, M.M)</p>
+                <p class="text-xs text-purple-700 mt-0.5">Kab/Kota Malang, Kota/Kab Blitar, Tulungagung, Trenggalek, Batu, Kota/Kab Kediri</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-purple-600 text-white text-xs font-bold">29 Des (Kab. Blitar)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafik Progres -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+          <h2 class="text-base font-bold text-pgriBlue mb-1">📈 Proyeksi Pencapaian Target 200.000 Guru (2026–2029)</h2>
+          <p class="text-xs text-slate-500 mb-3">Grafik diperbarui otomatis saat Anda mengisi realisasi pada Aspek 6.</p>
+          <div class="relative flex-1 min-h-[220px]">
+            <canvas id="targetChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm text-blue-900 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="font-bold">Catatan Kesepakatan Rapat Virtual 19 Desember 2026:</p>
+          <p class="text-xs mt-1">Peserta 5 orang (3 Pengurus Kab/Kota + 2 Tim PGRI POWER). Seragam batik PGRI POWER ditangguhkan menunggu surat resmi PB. Rakor turut menampilkan Guru Berprestasi, pemaparan AD/ART PGRI, serta diskusi solusi persoalan guru.</p>
+        </div>
+        <button onclick="switchTab('identitas')" class="bg-pgriBlue hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Mulai Isi Instrumen →</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: IDENTITAS WILAYAH -->
+    <section id="panel-identitas" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200">
+        <h2 class="text-lg font-extrabold text-pgriBlue border-b pb-3 mb-4">A. Identitas Wilayah & Pelaksanaan Monev</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Wilayah Binaan</label>
+            <select id="wilayah" onchange="populateKabKota(); saveData(); updateMapMarkers();" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+              <option value="Wilayah Jatim I">Wilayah Jatim I</option>
+              <option value="Wilayah Jatim II">Wilayah Jatim II</option>
+              <option value="Wilayah Jatim III" selected>Wilayah Jatim III</option>
+              <option value="Wilayah Jatim IV">Wilayah Jatim IV</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">PGRI Kabupaten/Kota</label>
+            <select id="kabkota" onchange="saveData(); updateMapMarkers();" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal Pengisian</label>
+            <input type="date" id="tgl_isi" onchange="saveData()" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Ketua PGRI Kab/Kota</label>
+            <input type="text" id="nama_ketua" oninput="saveData()" placeholder="Nama lengkap & gelar" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Ketua Tim PGRI POWER</label>
+            <input type="text" id="ketua_power" oninput="saveData()" placeholder="Nama lengkap & gelar" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Periode Pelaporan</label>
+            <input type="text" id="periode" oninput="saveData()" value="Desember 2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jumlah Cabang</label>
+            <input type="number" id="jml_cabang" oninput="saveData()" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jumlah Ranting</label>
+            <input type="number" id="jml_ranting" oninput="saveData()" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Perkiraan Jumlah Guru Sasaran</label>
+            <input type="number" id="jml_guru_sasaran" oninput="saveData(); updateChart();" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Petugas Pengisi</label>
+            <input type="text" id="nama_petugas" oninput="saveData()" placeholder="Nama petugas" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nomor WA Petugas</label>
+            <input type="tel" id="wa_petugas" oninput="saveData()" placeholder="08xxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block font-bold text-pgriBlue mb-1">🌟 Guru Berprestasi yang Ditampilkan saat Rakor</label>
+            <textarea id="guru_berprestasi" oninput="saveData()" rows="2" placeholder="Nama Guru, Asal Sekolah/Cabang, & Prestasi Inspiratif..." class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-pgriBlue mb-1">💬 Ringkasan Diskusi AD/ART & Isu Guru Wilayah</label>
+            <textarea id="isu_guru" oninput="saveData()" rows="2" placeholder="Poin utama aspirasi / persoalan guru yang dibahas..." class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INSTRUMEN 8 ASPEK -->
+    <section id="panel-instrumen" class="hidden space-y-6">
+      <!-- Aspek 1 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">1. Kepemilikan SK Tim PGRI POWER <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 10%</span></h3>
+            <p class="text-xs text-slate-500">Bukti wajib: Tautan (Google Drive) SK Tim format PDF.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_1" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mb-3">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a1_1" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> SK Tim tingkat Kabupaten/Kota tersedia</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a1_2" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Mencantumkan susunan pengurus lengkap</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a1_3" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Mencantumkan tugas & tanggung jawab tim</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a1_4" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Penanggung jawab tingkat Cabang & aktif koordinasi</label>
+        </div>
+        <input type="url" id="link_sk" oninput="saveData()" placeholder="Tempel Link Google Drive SK Tim (PDF)..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+      </div>
+
+      <!-- Aspek 2 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">2. Kepemilikan Program Kerja <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 10%</span></h3>
+            <p class="text-xs text-slate-500">Bukti wajib: Tautan Program Kerja PGRI POWER Kab/Kota.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_2" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mb-3">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a2_1" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Memiliki program kerja tahunan</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a2_2" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Memiliki target jumlah guru & jadwal pelaksanaan</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a2_3" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Sasaran hingga Cabang & target AI/Coding</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="a2_4" onchange="saveData()" class="w-4 h-4 accent-pgriRoyal"> Ada alokasi sumber daya & mekanisme Monev</label>
+        </div>
+        <input type="url" id="link_proker" oninput="saveData()" placeholder="Tempel Link Google Drive Program Kerja..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+      </div>
+
+      <!-- Aspek 3 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">3. Keterlaksanaan Diseminasi (Min. hingga Cabang) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 15%</span></h3>
+            <p class="text-xs text-slate-500">Bukti wajib: Jurnal kegiatan diseminasi.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_3" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm mb-3">
+          <div><label class="text-xs font-semibold">Cabang Terjangkau</label><input type="number" id="d_cabang_sudah" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+          <div><label class="text-xs font-semibold">Cabang Belum</label><input type="number" id="d_cabang_belum" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+          <div><label class="text-xs font-semibold">Jumlah Kegiatan</label><input type="number" id="d_kegiatan" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+          <div><label class="text-xs font-semibold">Jumlah Peserta</label><input type="number" id="d_peserta" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+        </div>
+        <input type="url" id="link_jurnal_diseminasi" oninput="saveData()" placeholder="Tempel Link Jurnal & Dokumentasi Diseminasi..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+      </div>
+
+      <!-- Aspek 4 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">4. Ketersediaan Tim Ahli (Alumni Pelatihan IT) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 10%</span></h3>
+            <p class="text-xs text-slate-500">Isi daftar trainer/alumni IT yang siap mendampingi program.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="addExpertRow()" class="no-print text-xs bg-pgriCyan hover:bg-cyan-600 text-white font-bold px-3 py-1.5 rounded-lg">+ Tambah Tim Ahli</button>
+            <div class="validator-score hidden">
+              <label class="text-xs font-bold mr-1">Skor:</label>
+              <select id="skor_4" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[560px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-left">
+                <th class="p-2 border">Nama Lengkap</th>
+                <th class="p-2 border">Asal Cabang</th>
+                <th class="p-2 border">Keahlian (AI / Coding / KKA)</th>
+                <th class="p-2 border">No. WA</th>
+                <th class="p-2 border no-print w-10">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="expertTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Aspek 5 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">5. Intensitas Pelatihan KKA & Pengembangan Kompetensi <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 20%</span></h3>
+            <p class="text-xs text-slate-500">Bukti wajib: Jurnal pelatihan & contoh produk/output guru.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_5" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm mb-3">
+          <div><label class="text-xs font-semibold">Pelatihan AI/Coding/KKA</label><input type="number" id="p_jml_pelatihan" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+          <div><label class="text-xs font-semibold">Guru Peserta</label><input type="number" id="p_peserta" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+          <div><label class="text-xs font-semibold">Guru Praktik AI/Coding</label><input type="number" id="p_praktik" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+          <div><label class="text-xs font-semibold">Guru Hasilkan Produk</label><input type="number" id="p_produk" oninput="saveData()" class="w-full rounded-xl border px-3 py-1.5 mt-1"></div>
+        </div>
+        <input type="url" id="link_jurnal_kka" oninput="saveData()" placeholder="Tempel Link Jurnal Pelatihan KKA & Dokumentasi Produk..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none">
+      </div>
+
+      <!-- Aspek 6 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">6. Pencapaian Target 200.000 Guru Melek AI & Coding (2029) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 25%</span></h3>
+            <p class="text-xs text-slate-500">Perhitungan persen capaian dan gap otomatis.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_6" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm items-end">
+          <div><label class="text-xs font-semibold">Target Tahun Berjalan (2026)</label><input type="number" id="t_target_2026" oninput="saveData(); updateChart();" placeholder="Mis. 500" class="w-full rounded-xl border px-3 py-2 mt-1"></div>
+          <div><label class="text-xs font-semibold">Realisasi Kumulatif (2026)</label><input type="number" id="t_realisasi_2026" oninput="saveData(); updateChart();" placeholder="Mis. 350" class="w-full rounded-xl border px-3 py-2 mt-1"></div>
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+            <p class="text-[11px] font-semibold text-blue-700">Persentase Capaian</p>
+            <p id="t_persen" class="text-lg font-extrabold text-pgriBlue">0%</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <p class="text-[11px] font-semibold text-amber-700">Gap (Selisih Target)</p>
+            <p id="t_gap" class="text-lg font-extrabold text-amber-700">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aspek 7 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">7. Kendala Pelaksanaan Program <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 5%</span></h3>
+            <p class="text-xs text-slate-500">Uraikan 3 kendala utama & kebutuhan dukungan.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_7" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="kendala_desk" oninput="saveData()" rows="3" placeholder="Organisasi, SDM/Tim Ahli, kompetensi digital, infrastruktur, pendanaan, atau jadwal..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></textarea>
+      </div>
+
+      <!-- Aspek 8 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+          <div>
+            <h3 class="font-extrabold text-pgriBlue">8. Rencana Tindak Lanjut (RTL) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 5%</span></h3>
+            <p class="text-xs text-slate-500">Langkah strategis, penanggung jawab, dan batas waktu.</p>
+          </div>
+          <div class="validator-score hidden">
+            <label class="text-xs font-bold mr-1">Skor (0-4):</label>
+            <select id="skor_8" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="rtl_desk" oninput="saveData()" rows="3" placeholder="Langkah konkret mengatasi kendala, target output, PJ, dan batas waktu..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 4: REKAP SKOR & KOMITMEN -->
+    <section id="panel-rekap" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4 mb-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-pgriBlue">C. Rekapitulasi Penilaian Berbobot (100%)</h2>
+            <p class="text-xs text-slate-500">Rumus: Σ ((Skor / 4) × Bobot). Skor diisi oleh Koordinator melalui Mode Validator.</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">📥 Export Excel / CSV</button>
+            <button onclick="resetData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">Reset</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="p-4 rounded-2xl bg-pgriBlue text-white text-center">
+            <p class="text-xs uppercase tracking-wider text-cyan-200 font-semibold">Nilai Akhir Monev</p>
+            <p id="finalScore" class="text-4xl font-extrabold mt-1">0.0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center flex flex-col justify-center">
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Kategori Capaian</p>
+            <p id="finalCategory" class="text-xl font-extrabold text-pgriRoyal mt-1">Belum Dinilai</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex flex-col justify-center space-y-1">
+            <p><strong>86–100:</strong> Sangat Baik (Model Praktik Baik)</p>
+            <p><strong>76–85:</strong> Baik (Penguatan Akselerasi)</p>
+            <p><strong>60–75:</strong> Cukup (Pendampingan Terarah)</p>
+            <p><strong>&lt; 60:</strong> Perlu Pembinaan Intensif</p>
+          </div>
+        </div>
+
+        <div class="border-t pt-5">
+          <h3 class="font-extrabold text-pgriBlue mb-2">D. Kesimpulan & Komitmen Pelaksanaan</h3>
+          <textarea id="kesimpulan_desk" oninput="saveData()" rows="3" placeholder="Tuliskan status pelaksanaan, capaian utama, strategi akselerasi, dan dukungan yang dibutuhkan dari Provinsi/PB..." class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 mb-4 outline-none focus:ring-2 focus:ring-pgriRoyal"></textarea>
+          
+          <p class="text-xs text-slate-600 italic mb-6">
+            "Kami menyatakan bahwa data dan informasi yang disampaikan dalam instrumen Monitoring dan Evaluasi Program PGRI POWER ini merupakan gambaran kondisi aktual pelaksanaan program di wilayah kami, serta berkomitmen aktif mewujudkan target 200.000 guru melek AI dan Coding pada tahun 2029."
+          </p>
+
+          <div class="grid grid-cols-2 gap-8 text-center text-sm pt-4">
+            <div>
+              <p class="font-semibold">Mengetahui,<br>Ketua PGRI Kabupaten/Kota</p>
+              <div class="h-20"></div>
+              <p id="sign_ketua" class="font-bold underline">(........................................)</p>
+            </div>
+            <div>
+              <p class="font-semibold">Validator,<br>Koordinator Wilayah PGRI POWER Jatim</p>
+              <div class="h-20"></div>
+              <p class="font-bold underline">( Dr. Ali Basyah, S.T., M.T. / Tim )</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-center text-xs py-4 mt-8 no-print">
+    © 2026 PGRI POWER Provinsi Jawa Timur • Aplikasi Modern Monitoring & Evaluasi Wilayah
+  </footer>
+
+  <!-- MODAL VALIDATOR -->
+  <div id="validatorModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-pgriBlue">Akses Mode Validator</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan passcode Koordinator Provinsi untuk membuka kolom penilaian skor (0–4).</p>
+      <input type="password" id="passcodeInput" placeholder="Passcode (PGRIPOWERJATIM)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mb-3 outline-none focus:ring-2 focus:ring-pgriRoyal">
+      <p id="passcodeError" class="hidden text-xs text-red-600 font-semibold mb-3">Passcode salah. Silakan coba lagi.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeValidatorModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+        <button onclick="verifyValidator()" class="px-4 py-2 text-xs font-bold bg-pgriBlue text-white rounded-xl hover:bg-blue-900">Aktifkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REGIONS = {
+      "Wilayah Jatim I": ["Kab. Banyuwangi", "Kab. Situbondo", "Kab. Bondowoso", "Kab. Jember", "Kab. Lumajang", "Kab. Probolinggo", "Kota Probolinggo", "Kab. Pasuruan", "Kota Pasuruan"],
+      "Wilayah Jatim II": ["Kota Surabaya", "Kab. Sidoarjo", "Kab. Gresik", "Kab. Bangkalan", "Kab. Sampang", "Kab. Pamekasan", "Kab. Sumenep", "Kab. Lamongan", "Kab. Bojonegoro", "Kab. Tuban"],
+      "Wilayah Jatim III": ["Kota Madiun", "Kab. Madiun", "Kab. Magetan", "Kab. Ngawi", "Kab. Ponorogo", "Kab. Pacitan", "Kab. Nganjuk", "Kab. Jombang", "Kab. Mojokerto", "Kota Mojokerto"],
+      "Wilayah Jatim IV": ["Kab. Malang", "Kota Malang", "Kota Blitar", "Kab. Blitar", "Kab. Tulungagung", "Kab. Trenggalek", "Kota Batu", "Kota Kediri", "Kab. Kediri"]
+    };
+
+    const COORDINATORS = {
+      "Wilayah Jatim I": "Drs. Siswadji, M.Pd • Erman, S.Pd., M.Pd • Purnomo, S.Pd., M.M",
+      "Wilayah Jatim II": "Dr. Dra. Hj. Dwi Retnani S., M.Si • H. Tomo, M.Si., M.Pd • Siti Chomsiyah, S.Pd., M.M",
+      "Wilayah Jatim III": "Drs. Hariyadi, M.Pd • Dr. Ali Basyah, S.T., M.T • Drs. Hidayat Machruf, M.Pd",
+      "Wilayah Jatim IV": "Munthohar, S.Pd., M.Si • Dr. Lailatul Musyarofah, M.Pd • Drs. Sutopo, M.M"
+    };
+
+    const REGION_COLORS = {
+      "Wilayah Jatim I": "#10b981",
+      "Wilayah Jatim II": "#f59e0b",
+      "Wilayah Jatim III": "#2563eb",
+      "Wilayah Jatim IV": "#9333ea"
+    };
+
+    const JATIM_COORDS = {
+      "Kab. Banyuwangi": [-8.2192, 114.3691], "Kab. Situbondo": [-7.7063, 114.0095], "Kab. Bondowoso": [-7.9135, 113.8214],
+      "Kab. Jember": [-8.1845, 113.6681], "Kab. Lumajang": [-8.1335, 113.2248], "Kab. Probolinggo": [-7.7569, 113.4000],
+      "Kota Probolinggo": [-7.7543, 113.2159], "Kab. Pasuruan": [-7.7300, 112.8300], "Kota Pasuruan": [-7.6453, 112.9075],
+      "Kota Surabaya": [-7.2575, 112.7521], "Kab. Sidoarjo": [-7.4478, 112.7183], "Kab. Gresik": [-7.1566, 112.6555],
+      "Kab. Bangkalan": [-7.0455, 112.7351], "Kab. Sampang": [-7.1872, 113.2394], "Kab. Pamekasan": [-7.1568, 113.4746],
+      "Kab. Sumenep": [-7.0083, 113.8586], "Kab. Lamongan": [-7.1166, 112.4167], "Kab. Bojonegoro": [-7.1502, 111.8817],
+      "Kab. Tuban": [-6.8976, 112.0649],
+      "Kota Madiun": [-7.6298, 111.5239], "Kab. Madiun": [-7.5500, 111.6500], "Kab. Magetan": [-7.6490, 111.3396],
+      "Kab. Ngawi": [-7.4038, 111.4461], "Kab. Ponorogo": [-7.8667, 111.4667], "Kab. Pacitan": [-8.1945, 111.1056],
+      "Kab. Nganjuk": [-7.6051, 111.9035], "Kab. Jombang": [-7.5459, 112.2331], "Kab. Mojokerto": [-7.5500, 112.4800],
+      "Kota Mojokerto": [-7.4705, 112.4401],
+      "Kab. Malang": [-8.1000, 112.6800], "Kota Malang": [-7.9666, 112.6326], "Kota Blitar": [-8.0955, 112.1609],
+      "Kab. Blitar": [-8.1300, 112.2500], "Kab. Tulungagung": [-8.0657, 111.9025], "Kab. Trenggalek": [-8.0500, 111.7167],
+      "Kota Batu": [-7.8671, 112.5239], "Kota Kediri": [-7.8169, 112.0114], "Kab. Kediri": [-7.8480, 112.1600]
+    };
+
+    const WEIGHTS = { 1: 10, 2: 10, 3: 15, 4: 10, 5: 20, 6: 25, 7: 5, 8: 5 };
+    let targetChart = null;
+    let mapInstance = null;
+    let markerLayer = null;
+    let experts = [];
+
+    function initMap() {
+      mapInstance = L.map('jatimMap').setView([-7.75, 112.75], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(mapInstance);
+      markerLayer = L.layerGroup().addTo(mapInstance);
+      updateMapMarkers();
+    }
+
+    function updateMapMarkers() {
+      if (!markerLayer) return;
+      markerLayer.clearLayers();
+      const activeKab = document.getElementById('kabkota')?.value || '';
+
+      Object.keys(REGIONS).forEach(wilayah => {
+        const color = REGION_COLORS[wilayah];
+        REGIONS[wilayah].forEach(kab => {
+          const coord = JATIM_COORDS[kab];
+          if (!coord) return;
+          const isActive = kab === activeKab;
+          const marker = L.circleMarker(coord, {
+            radius: isActive ? 10 : 6,
+            fillColor: color,
+            color: isActive ? '#0F2B5B' : '#FFFFFF',
+            weight: isActive ? 3 : 1.5,
+            opacity: 1,
+            fillOpacity: isActive ? 1 : 0.85
+          });
+          marker.bindPopup(`
+            <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:12px;">
+              <strong>${kab}</strong><br>
+              <span style="color:${color};font-weight:700;">${wilayah}</span><br>
+              <small style="color:#475569;">${COORDINATORS[wilayah]}</small>
+            </div>
+          `);
+          marker.addTo(markerLayer);
+          if (isActive) marker.openPopup();
+        });
+      });
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'identitas', 'instrumen', 'rekap'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-pgriBlue', 'shadow');
+          btn.classList.remove('text-white/90');
+        } else {
+          btn.classList.remove('bg-white', 'text-pgriBlue', 'shadow');
+          btn.classList.add('text-white/90');
+        }
+      });
+      if (tab === 'dashboard' && mapInstance) {
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+      }
+    }
+
+    function populateKabKota(selectedVal = '') {
+      const w = document.getElementById('wilayah').value;
+      const sel = document.getElementById('kabkota');
+      sel.innerHTML = REGIONS[w].map(k => `<option value="${k}" ${k === selectedVal ? 'selected' : ''}>${k}</option>`).join('');
+      document.getElementById('dashRegionLabel').textContent = sel.value || 'Pilih Kab/Kota';
+    }
+
+    function addExpertRow(data = { nama: '', cabang: '', ahli: '', wa: '' }) {
+      experts.push(data);
+      renderExperts();
+      saveData();
+    }
+
+    function removeExpert(idx) {
+      experts.splice(idx, 1);
+      renderExperts();
+      saveData();
+    }
+
+    function updateExpert(idx, field, val) {
+      experts[idx][field] = val;
+      saveData();
+    }
+
+    function renderExperts() {
+      const tbody = document.getElementById('expertTableBody');
+      if (experts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-3 text-center text-slate-400">Belum ada data tim ahli. Klik "+ Tambah Tim Ahli".</td></tr>';
+        return;
+      }
+      tbody.innerHTML = experts.map((e, i) => `
+        <tr>
+          <td class="p-1.5 border"><input value="${e.nama}" oninput="updateExpert(${i},'nama',this.value)" placeholder="Nama lengkap" class="w-full px-2 py-1 border rounded"></td>
+          <td class="p-1.5 border"><input value="${e.cabang}" oninput="updateExpert(${i},'cabang',this.value)" placeholder="Asal Cabang" class="w-full px-2 py-1 border rounded"></td>
+          <td class="p-1.5 border"><input value="${e.ahli}" oninput="updateExpert(${i},'ahli',this.value)" placeholder="AI / Coding / KKA" class="w-full px-2 py-1 border rounded"></td>
+          <td class="p-1.5 border"><input value="${e.wa}" oninput="updateExpert(${i},'wa',this.value)" placeholder="08xx" class="w-full px-2 py-1 border rounded"></td>
+          <td class="p-1.5 border text-center no-print"><button onclick="removeExpert(${i})" class="text-red-500 font-bold">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function calculateScore() {
+      let total = 0;
+      for (let i = 1; i <= 8; i++) {
+        const s = Number(document.getElementById('skor_' + i)?.value || 0);
+        total += (s / 4) * WEIGHTS[i];
+      }
+      const fixed = total.toFixed(1);
+      let cat = 'Perlu Pembinaan Intensif';
+      if (total >= 86) cat = 'Sangat Baik';
+      else if (total >= 76) cat = 'Baik';
+      else if (total >= 60) cat = 'Cukup';
+      else if (total === 0) cat = 'Belum Dinilai';
+
+      document.getElementById('finalScore').textContent = fixed;
+      document.getElementById('dashScore').textContent = fixed;
+      document.getElementById('finalCategory').textContent = cat;
+      document.getElementById('dashCategory').textContent = cat;
+      saveData();
+    }
+
+    function updateChart() {
+      const target = Number(document.getElementById('t_target_2026').value || 0);
+      const realisasi = Number(document.getElementById('t_realisasi_2026').value || 0);
+      const persen = target > 0 ? Math.min(999, (realisasi / target) * 100).toFixed(1) : 0;
+      const gap = target - realisasi;
+      document.getElementById('t_persen').textContent = persen + '%';
+      document.getElementById('t_gap').textContent = gap;
+
+      const ctx = document.getElementById('targetChart').getContext('2d');
+      if (targetChart) targetChart.destroy();
+      targetChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['2026 (Lokal)', '2027 (Proyeksi)', '2028 (Proyeksi)', '2029 (Target PB)'],
+          datasets: [
+            { label: 'Target', data: [target || 500, 1000, 1500, 2000], backgroundColor: '#CBD5E1', borderRadius: 6 },
+            { label: 'Realisasi', data: [realisasi || 0, null, null, null], backgroundColor: '#1D4ED8', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    function openValidatorModal() { document.getElementById('validatorModal').classList.remove('hidden'); }
+    function closeValidatorModal() { document.getElementById('validatorModal').classList.add('hidden'); }
+    function verifyValidator() {
+      const val = document.getElementById('passcodeInput').value.trim().toUpperCase();
+      if (val === 'PGRIPOWERJATIM') {
+        document.querySelectorAll('.validator-score').forEach(el => el.classList.remove('hidden'));
+        document.getElementById('validatorBadge').classList.remove('hidden');
+        document.getElementById('passcodeError').classList.add('hidden');
+        closeValidatorModal();
+      } else {
+        document.getElementById('passcodeError').classList.remove('hidden');
+      }
+    }
+
+    function saveData() {
+      const ids = ['wilayah','kabkota','tgl_isi','nama_ketua','ketua_power','periode','jml_cabang','jml_ranting','jml_guru_sasaran','nama_petugas','wa_petugas','guru_berprestasi','isu_guru','link_sk','link_proker','d_cabang_sudah','d_cabang_belum','d_kegiatan','d_peserta','link_jurnal_diseminasi','p_jml_pelatihan','p_peserta','p_praktik','p_produk','link_jurnal_kka','t_target_2026','t_realisasi_2026','kendala_desk','rtl_desk','kesimpulan_desk','skor_1','skor_2','skor_3','skor_4','skor_5','skor_6','skor_7','skor_8'];
+      const data = { experts };
+      ids.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.value; });
+      ['a1_1','a1_2','a1_3','a1_4','a2_1','a2_2','a2_3','a2_4'].forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.checked; });
+      localStorage.setItem('monev_pgri_power_jatim_2026', JSON.stringify(data));
+      document.getElementById('dashRegionLabel').textContent = document.getElementById('kabkota').value || 'Pilih Kab/Kota';
+      document.getElementById('sign_ketua').textContent = document.getElementById('nama_ketua').value ? `( ${document.getElementById('nama_ketua').value} )` : '(........................................)';
+      document.getElementById('dashStatus').textContent = 'Tersimpan Otomatis';
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem('monev_pgri_power_jatim_2026');
+      if (!raw) {
+        populateKabKota();
+        renderExperts();
+        updateChart();
+        initMap();
+        return;
+      }
+      const data = JSON.parse(raw);
+      populateKabKota(data.kabkota || '');
+      Object.keys(data).forEach(k => {
+        if (k === 'experts') { experts = data.experts || []; return; }
+        const el = document.getElementById(k);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!data[k];
+        else el.value = data[k];
+      });
+      renderExperts();
+      calculateScore();
+      updateChart();
+      initMap();
+    }
+
+    function exportCSV() {
+      const kab = document.getElementById('kabkota').value || 'Wilayah';
+      const rows = [
+        ['Wilayah', document.getElementById('wilayah').value],
+        ['Kabupaten/Kota', kab],
+        ['Ketua PGRI', document.getElementById('nama_ketua').value],
+        ['Ketua Tim PGRI POWER', document.getElementById('ketua_power').value],
+        ['Link SK Tim', document.getElementById('link_sk').value],
+        ['Link Program Kerja', document.getElementById('link_proker').value],
+        ['Link Jurnal Diseminasi', document.getElementById('link_jurnal_diseminasi').value],
+        ['Link Jurnal KKA', document.getElementById('link_jurnal_kka').value],
+        ['Target 2026', document.getElementById('t_target_2026').value],
+        ['Realisasi 2026', document.getElementById('t_realisasi_2026').value],
+        ['Nilai Akhir', document.getElementById('finalScore').textContent],
+        ['Kategori', document.getElementById('finalCategory').textContent]
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Monev_PGRI_POWER_${kab.replace(/\s+/g,'_')}.csv`;
+      a.click();
+    }
+
+    function resetData() {
+      if (!confirm('Yakin ingin menghapus seluruh isian lokal?')) return;
+      localStorage.removeItem('monev_pgri_power_jatim_2026');
+      location.reload();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>
