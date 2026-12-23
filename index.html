@@ -162,7 +162,7 @@
             </div>
             <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center gap-2">
               <div>
-                <p class="font-bold text-blue-900">Wilayah Jatim III (Drs. Hariyadi, M.Pd, Dr. Ali Basyah, S.T.,M.T., Drs. Hidayat Machruf, M.Pd)</p>
+                <p class="font-bold text-blue-900">Wilayah Jatim III (Drs. Hariyadi, M.Pd, Dr. Ali Basyah, S.T.,M.Pd., Drs. Hidayat Machruf, M.Pd)</p>
                 <p class="text-xs text-blue-700 mt-0.5">Kota/Kab Madiun, Magetan, Ngawi, Ponorogo, Pacitan, Nganjuk, Jombang, Kab/Kota Mojokerto</p>
               </div>
               <span class="shrink-0 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">Menunggu Jadwal</span>
@@ -508,7 +508,7 @@
             <div>
               <p class="font-semibold">Validator,<br>Koordinator Wilayah PGRI POWER Jatim</p>
               <div class="h-20"></div>
-              <p class="font-bold underline">( Dr. Ali Basyah, S.T., M.T. / Tim )</p>
+              <p id="sign_validator" class="font-bold underline">( Dr. Ali Basyah, S.T., M.Pd. )</p>
             </div>
           </div>
         </div>
@@ -547,8 +547,15 @@
     const COORDINATORS = {
       "Wilayah Jatim I": "Drs. Siswadji, M.Pd • Erman, S.Pd., M.Pd • Purnomo, S.Pd., M.M",
       "Wilayah Jatim II": "Dr. Dra. Hj. Dwi Retnani S., M.Si • H. Tomo, M.Si., M.Pd • Siti Chomsiyah, S.Pd., M.M",
-      "Wilayah Jatim III": "Drs. Hariyadi, M.Pd • Dr. Ali Basyah, S.T., M.T • Drs. Hidayat Machruf, M.Pd",
+      "Wilayah Jatim III": "Drs. Hariyadi, M.Pd • Dr. Ali Basyah, S.T., M.Pd • Drs. Hidayat Machruf, M.Pd",
       "Wilayah Jatim IV": "Munthohar, S.Pd., M.Si • Dr. Lailatul Musyarofah, M.Pd • Drs. Sutopo, M.M"
+    };
+
+    const VALIDATOR_NAMES = {
+      "Wilayah Jatim I": "Erman, S.Pd., M.Pd",
+      "Wilayah Jatim II": "Siti Chomsiyah, S.Pd., M.M.",
+      "Wilayah Jatim III": "Dr. Ali Basyah, S.T., M.Pd.",
+      "Wilayah Jatim IV": "Dr. Lailatul Musyarofah, M.Pd."
     };
 
     const REGION_COLORS = {
@@ -584,10 +591,10 @@
 
     function initMap() {
       mapInstance = L.map('jatimMap').setView([-7.65, 112.75], 7);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap contributors',
-  maxZoom: 19
-}).addTo(mapInstance);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(mapInstance);
       markerLayer = L.layerGroup().addTo(mapInstance);
       updateMapMarkers();
     }
@@ -595,23 +602,21 @@
     function updateMapMarkers() {
       if (!markerLayer) return;
       markerLayer.clearLayers();
-      const activeKab = document.getElementById('kabkota')?.value || '';
 
       Object.keys(REGIONS).forEach(wilayah => {
         const color = REGION_COLORS[wilayah];
         REGIONS[wilayah].forEach(kab => {
           const coord = JATIM_COORDS[kab];
           if (!coord) return;
-          const isActive = kab === activeKab;
           const srv = serverDataMap[kab];
           const hasData = !!srv;
           const marker = L.circleMarker(coord, {
             radius: 6,
-  fillColor: hasData ? '#059669' : color,
-  color: '#FFFFFF',
-  weight: 1.5,
-  opacity: 1,
-  fillOpacity: 0.9
+            fillColor: hasData ? '#059669' : color,
+            color: '#FFFFFF',
+            weight: 1.5,
+            opacity: 1,
+            fillOpacity: 0.9
           });
 
           const statusHtml = hasData
@@ -860,6 +865,8 @@
       localStorage.setItem('monev_pgri_power_jatim_2026', JSON.stringify(data));
       document.getElementById('dashRegionLabel').textContent = document.getElementById('kabkota').value || 'Pilih Kab/Kota';
       document.getElementById('sign_ketua').textContent = document.getElementById('nama_ketua').value ? `( ${document.getElementById('nama_ketua').value} )` : '(........................................)';
+      const activeWil = document.getElementById('wilayah').value;
+      document.getElementById('sign_validator').textContent = VALIDATOR_NAMES[activeWil] ? `( ${VALIDATOR_NAMES[activeWil]} )` : '(........................................)';
     }
 
     function loadData() {
@@ -869,6 +876,7 @@
         renderExperts();
         updateChart();
         initMap();
+        saveData();
         syncFromServer();
         return;
       }
