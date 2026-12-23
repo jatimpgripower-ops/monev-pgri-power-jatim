@@ -56,14 +56,17 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="validatorBadge" class="hidden text-xs bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-3 py-1.5 rounded-full font-semibold">
           Mode Validator Aktif
         </span>
-        <button onclick="openValidatorModal()" class="text-xs md:text-sm bg-pgriGold hover:bg-amber-400 text-slate-900 font-bold px-3.5 py-2 rounded-xl shadow transition">
-          🔐 Mode Validator
+        <button onclick="openValidatorModal()" class="text-xs md:text-sm bg-pgriGold hover:bg-amber-400 text-slate-900 font-bold px-3 py-2 rounded-xl shadow transition">
+          🔐 Validator
         </button>
-        <button onclick="window.print()" class="text-xs md:text-sm bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold px-3.5 py-2 rounded-xl transition">
+        <button onclick="syncFromServer()" class="text-xs md:text-sm bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/40 text-white font-semibold px-3 py-2 rounded-xl transition">
+          🔄 Sinkron Peta
+        </button>
+        <button onclick="window.print()" class="text-xs md:text-sm bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold px-3 py-2 rounded-xl transition">
           🖨️ Cetak / PDF
         </button>
       </div>
@@ -75,7 +78,7 @@
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg bg-white text-pgriBlue shadow">📊 Dashboard & Peta</button>
         <button onclick="switchTab('identitas')" id="tab-identitas" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏛️ A. Identitas</button>
         <button onclick="switchTab('instrumen')" id="tab-instrumen" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📋 B. Instrumen 8 Aspek</button>
-        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏆 C. Skor & Kesimpulan</button>
+        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏆 C. Skor & Kirim</button>
       </div>
     </div>
   </header>
@@ -105,9 +108,9 @@
           <p class="text-[11px] md:text-xs text-slate-500 mt-1">Guru Melek AI & Coding</p>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Cakupan Wilayah</p>
-          <p class="text-xl md:text-2xl font-extrabold text-pgriRoyal mt-1">4 Wilayah</p>
-          <p class="text-[11px] md:text-xs text-slate-500 mt-1">38 Kabupaten/Kota Jatim</p>
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Sudah Mengisi (Pusat)</p>
+          <p id="dashSubmittedCount" class="text-xl md:text-2xl font-extrabold text-pgriRoyal mt-1">0 / 38</p>
+          <p class="text-[11px] md:text-xs text-slate-500 mt-1">Kabupaten/Kota Jatim</p>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Nilai Akhir Aktif</p>
@@ -115,8 +118,8 @@
           <p id="dashCategory" class="text-[11px] md:text-xs font-semibold text-slate-500 mt-1">Belum Dinilai</p>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Status Data Lokal</p>
-          <p id="dashStatus" class="text-base md:text-lg font-extrabold text-pgriCyan mt-1">Siap Diisi</p>
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Status Sinkronisasi</p>
+          <p id="dashStatus" class="text-sm md:text-base font-extrabold text-pgriCyan mt-1">Menghubungkan...</p>
           <p id="dashRegionLabel" class="text-[11px] md:text-xs text-slate-500 mt-1 truncate">Pilih Kab/Kota di Tab A</p>
         </div>
       </div>
@@ -126,7 +129,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base font-bold text-pgriBlue">🗺️ Peta Sebaran Wilayah Binaan PGRI POWER Jawa Timur</h2>
-            <p class="text-xs text-slate-500">Klik titik Kabupaten/Kota pada peta untuk melihat Wilayah Binaan dan Koordinator.</p>
+            <p class="text-xs text-slate-500">Klik titik Kabupaten/Kota untuk melihat Wilayah Binaan, Koordinator, Status Laporan, dan Nilai Akhir dari Google Sheets.</p>
           </div>
           <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Jatim I</span>
@@ -452,19 +455,24 @@
       </div>
     </section>
 
-    <!-- TAB 4: REKAP SKOR & KOMITMEN -->
+    <!-- TAB 4: REKAP SKOR, KIRIM KE GOOGLE SHEETS & KOMITMEN -->
     <section id="panel-rekap" class="hidden space-y-6">
       <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4 mb-5">
           <div>
-            <h2 class="text-lg font-extrabold text-pgriBlue">C. Rekapitulasi Penilaian Berbobot (100%)</h2>
+            <h2 class="text-lg font-extrabold text-pgriBlue">C. Rekapitulasi Penilaian & Kirim ke Pusat</h2>
             <p class="text-xs text-slate-500">Rumus: Σ ((Skor / 4) × Bobot). Skor diisi oleh Koordinator melalui Mode Validator.</p>
           </div>
-          <div class="flex gap-2 no-print">
-            <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">📥 Export Excel / CSV</button>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button id="btnSubmitSheets" onclick="submitToSheets()" class="bg-pgriRoyal hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
+              ☁️ Kirim ke Pusat (Google Sheets)
+            </button>
+            <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">📥 Export CSV</button>
             <button onclick="resetData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">Reset</button>
           </div>
         </div>
+
+        <div id="submitFeedback" class="hidden mb-5 p-3 rounded-xl text-xs font-semibold"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="p-4 rounded-2xl bg-pgriBlue text-white text-center">
@@ -527,6 +535,8 @@
   </div>
 
   <script>
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxq1kPSl0pd-wEyJVzXxujIUjMa1CFuag2F6B3pMz-i9N-cI19mBAoZxyI21D8vU1qWmQ/exec";
+
     const REGIONS = {
       "Wilayah Jatim I": ["Kab. Banyuwangi", "Kab. Situbondo", "Kab. Bondowoso", "Kab. Jember", "Kab. Lumajang", "Kab. Probolinggo", "Kota Probolinggo", "Kab. Pasuruan", "Kota Pasuruan"],
       "Wilayah Jatim II": ["Kota Surabaya", "Kab. Sidoarjo", "Kab. Gresik", "Kab. Bangkalan", "Kab. Sampang", "Kab. Pamekasan", "Kab. Sumenep", "Kab. Lamongan", "Kab. Bojonegoro", "Kab. Tuban"],
@@ -570,11 +580,14 @@
     let mapInstance = null;
     let markerLayer = null;
     let experts = [];
+    let serverDataMap = {};
 
     function initMap() {
-      mapInstance = L.map('jatimMap').setView([-7.75, 112.75], 7);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap'
+      mapInstance = L.map('jatimMap').setView([-7.65, 112.75], 7);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap © CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
       }).addTo(mapInstance);
       markerLayer = L.layerGroup().addTo(mapInstance);
       updateMapMarkers();
@@ -591,25 +604,138 @@
           const coord = JATIM_COORDS[kab];
           if (!coord) return;
           const isActive = kab === activeKab;
+          const srv = serverDataMap[kab];
+          const hasData = !!srv;
           const marker = L.circleMarker(coord, {
-            radius: isActive ? 10 : 6,
-            fillColor: color,
+            radius: isActive ? 9 : (hasData ? 8 : 6),
+            fillColor: hasData ? '#059669' : color,
             color: isActive ? '#0F2B5B' : '#FFFFFF',
             weight: isActive ? 3 : 1.5,
             opacity: 1,
-            fillOpacity: isActive ? 1 : 0.85
+            fillOpacity: hasData ? 1 : 0.85
           });
+
+          const statusHtml = hasData
+            ? `<div style="margin-top:6px;padding:6px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;">
+                 <span style="color:#065f46;font-weight:700;">✔ Sudah Mengisi (${srv.Status_Monev || 'Terkirim'})</span><br>
+                 Nilai Akhir: <strong>${srv.Nilai_Akhir || 0}</strong> (${srv.Kategori || '-'})<br>
+                 Capaian 2026: <strong>${srv.Realisasi_2026 || 0} / ${srv.Target_2026 || 0}</strong> (${srv.Persen_Capaian || '0%'})
+               </div>`
+            : `<div style="margin-top:6px;padding:4px 6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;color:#64748b;">
+                 Belum ada kiriman data ke pusat
+               </div>`;
+
           marker.bindPopup(`
-            <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:12px;">
+            <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:12px;min-width:190px;">
               <strong>${kab}</strong><br>
               <span style="color:${color};font-weight:700;">${wilayah}</span><br>
               <small style="color:#475569;">${COORDINATORS[wilayah]}</small>
+              ${statusHtml}
             </div>
           `);
           marker.addTo(markerLayer);
-          if (isActive) marker.openPopup();
         });
       });
+    }
+
+    async function syncFromServer() {
+      const statusEl = document.getElementById('dashStatus');
+      statusEl.textContent = 'Menyinkronkan...';
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        const json = await res.json();
+        serverDataMap = {};
+        if (json && Array.isArray(json.data)) {
+          json.data.forEach(row => {
+            if (row.Kab_Kota) serverDataMap[row.Kab_Kota] = row;
+          });
+        }
+        const totalSubmitted = Object.keys(serverDataMap).length;
+        document.getElementById('dashSubmittedCount').textContent = `${totalSubmitted} / 38`;
+        statusEl.textContent = 'Terhubung Sheets ✔';
+        updateMapMarkers();
+      } catch (err) {
+        statusEl.textContent = 'Mode Lokal (Offline)';
+        console.warn('Gagal sinkron ke Google Sheets:', err);
+      }
+    }
+
+    async function submitToSheets() {
+      const btn = document.getElementById('btnSubmitSheets');
+      const fb = document.getElementById('submitFeedback');
+      const kab = document.getElementById('kabkota').value;
+      if (!kab) { alert('Silakan pilih Kabupaten/Kota terlebih dahulu di Tab A.'); return; }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Mengirim...';
+      fb.className = 'mb-5 p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200';
+      fb.textContent = 'Sedang mengirim data ke Database e-Monev PGRI POWER Jawa Timur...';
+      fb.classList.remove('hidden');
+
+      const payload = {
+        Wilayah: document.getElementById('wilayah').value,
+        Kab_Kota: kab,
+        Tgl_Isi: document.getElementById('tgl_isi').value,
+        Nama_Ketua: document.getElementById('nama_ketua').value,
+        Ketua_Power: document.getElementById('ketua_power').value,
+        Periode: document.getElementById('periode').value,
+        Jml_Cabang: document.getElementById('jml_cabang').value,
+        Jml_Ranting: document.getElementById('jml_ranting').value,
+        Jml_Guru_Sasaran: document.getElementById('jml_guru_sasaran').value,
+        Nama_Petugas: document.getElementById('nama_petugas').value,
+        WA_Petugas: document.getElementById('wa_petugas').value,
+        Guru_Berprestasi: document.getElementById('guru_berprestasi').value,
+        Isu_Guru: document.getElementById('isu_guru').value,
+        Link_SK: document.getElementById('link_sk').value,
+        Link_Proker: document.getElementById('link_proker').value,
+        D_Cabang_Sudah: document.getElementById('d_cabang_sudah').value,
+        D_Cabang_Belum: document.getElementById('d_cabang_belum').value,
+        D_Kegiatan: document.getElementById('d_kegiatan').value,
+        D_Peserta: document.getElementById('d_peserta').value,
+        Link_Jurnal_Diseminasi: document.getElementById('link_jurnal_diseminasi').value,
+        P_Jml_Pelatihan: document.getElementById('p_jml_pelatihan').value,
+        P_Peserta: document.getElementById('p_peserta').value,
+        P_Praktik: document.getElementById('p_praktik').value,
+        P_Produk: document.getElementById('p_produk').value,
+        Link_Jurnal_KKA: document.getElementById('link_jurnal_kka').value,
+        Target_2026: document.getElementById('t_target_2026').value,
+        Realisasi_2026: document.getElementById('t_realisasi_2026').value,
+        Persen_Capaian: document.getElementById('t_persen').textContent,
+        Gap: document.getElementById('t_gap').textContent,
+        Kendala: document.getElementById('kendala_desk').value,
+        RTL: document.getElementById('rtl_desk').value,
+        Kesimpulan: document.getElementById('kesimpulan_desk').value,
+        Tim_Ahli_JSON: JSON.stringify(experts),
+        Skor_1: document.getElementById('skor_1')?.value || 0,
+        Skor_2: document.getElementById('skor_2')?.value || 0,
+        Skor_3: document.getElementById('skor_3')?.value || 0,
+        Skor_4: document.getElementById('skor_4')?.value || 0,
+        Skor_5: document.getElementById('skor_5')?.value || 0,
+        Skor_6: document.getElementById('skor_6')?.value || 0,
+        Skor_7: document.getElementById('skor_7')?.value || 0,
+        Skor_8: document.getElementById('skor_8')?.value || 0,
+        Nilai_Akhir: document.getElementById('finalScore').textContent,
+        Kategori: document.getElementById('finalCategory').textContent,
+        Status_Monev: Number(document.getElementById('finalScore').textContent) > 0 ? 'Lengkap' : 'Draft'
+      };
+
+      try {
+        await fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        fb.className = 'mb-5 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        fb.textContent = `✔ Data ${kab} berhasil dikirim ke Google Sheets Pusat! Peta akan diperbarui dalam beberapa detik.`;
+        setTimeout(() => syncFromServer(), 2000);
+      } catch (err) {
+        fb.className = 'mb-5 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-800 border border-red-200';
+        fb.textContent = 'Gagal mengirim data. Pastikan koneksi internet aktif dan coba lagi.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ Kirim ke Pusat (Google Sheets)';
+      }
     }
 
     function switchTab(tab) {
@@ -735,7 +861,6 @@
       localStorage.setItem('monev_pgri_power_jatim_2026', JSON.stringify(data));
       document.getElementById('dashRegionLabel').textContent = document.getElementById('kabkota').value || 'Pilih Kab/Kota';
       document.getElementById('sign_ketua').textContent = document.getElementById('nama_ketua').value ? `( ${document.getElementById('nama_ketua').value} )` : '(........................................)';
-      document.getElementById('dashStatus').textContent = 'Tersimpan Otomatis';
     }
 
     function loadData() {
@@ -745,6 +870,7 @@
         renderExperts();
         updateChart();
         initMap();
+        syncFromServer();
         return;
       }
       const data = JSON.parse(raw);
@@ -760,6 +886,7 @@
       calculateScore();
       updateChart();
       initMap();
+      syncFromServer();
     }
 
     function exportCSV() {
