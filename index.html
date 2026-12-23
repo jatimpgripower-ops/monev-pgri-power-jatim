@@ -501,7 +501,7 @@
 
           <div class="grid grid-cols-2 gap-8 text-center text-sm pt-4">
             <div>
-              <p class="font-semibold">Mengetahui,<br>Ketua PGRI Kabupaten/Kota</p>
+              <p class="font-semibold">Mengetahui,<br><span id="sign_ketua_label">Ketua PGRI Kabupaten/Kota</span></p>
               <div class="h-20"></div>
               <p id="sign_ketua" class="font-bold underline">(........................................)</p>
             </div>
@@ -864,6 +864,8 @@
       ['a1_1','a1_2','a1_3','a1_4','a2_1','a2_2','a2_3','a2_4'].forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.checked; });
       localStorage.setItem('monev_pgri_power_jatim_2026', JSON.stringify(data));
       document.getElementById('dashRegionLabel').textContent = document.getElementById('kabkota').value || 'Pilih Kab/Kota';
+      const activeKab = document.getElementById('kabkota').value;
+      document.getElementById('sign_ketua_label').textContent = activeKab ? `Ketua PGRI ${activeKab}` : 'Ketua PGRI Kabupaten/Kota';
       document.getElementById('sign_ketua').textContent = document.getElementById('nama_ketua').value ? `( ${document.getElementById('nama_ketua').value} )` : '(........................................)';
       const activeWil = document.getElementById('wilayah').value;
       document.getElementById('sign_validator').textContent = VALIDATOR_NAMES[activeWil] ? `( ${VALIDATOR_NAMES[activeWil]} )` : '(........................................)';
