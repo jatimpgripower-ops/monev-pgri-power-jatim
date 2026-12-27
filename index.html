@@ -88,6 +88,7 @@
         <button onclick="switchTab('identitas')" id="tab-identitas" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏛️ A. Identitas</button>
         <button onclick="switchTab('instrumen')" id="tab-instrumen" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📋 B. Instrumen 8 Aspek</button>
         <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏆 C. Skor & Kirim</button>
+        <button onclick="switchTab('rundown')" id="tab-rundown" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📑 D. Rundown & Materi</button>
       </div>
     </div>
   </header>
@@ -194,6 +195,40 @@
             <canvas id="targetChart"></canvas>
           </div>
         </div>
+      </div>
+
+      <!-- PANDUAN RINGKAS PENGISIAN & VALIDATOR -->
+      <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200">
+        <details class="group">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-pgriBlue text-sm md:text-base">
+            <span>📘 Panduan Pengisian Data &amp; Fungsi Validator (Klik untuk Membuka)</span>
+            <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2.5 py-1 rounded-full group-open:hidden">Buka</span>
+            <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full hidden group-open:inline">Tutup</span>
+          </summary>
+
+          <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <p class="font-extrabold text-pgriBlue text-sm">1. Alur Pengisi Data (Kabupaten/Kota)</p>
+              <ol class="list-decimal list-inside space-y-1">
+                <li>Pilih <strong>Tahun Monitoring</strong> di pojok kanan atas (default: 2026).</li>
+                <li>Lengkapi <strong>Tab A. Identitas</strong> (wilayah, Kab/Kota, nama Ketua, jumlah cabang/ranting, &amp; guru sasaran).</li>
+                <li>Isi <strong>Tab B. Instrumen 8 Aspek</strong> beserta tautan Google Drive bukti dukung (akses: <em>Siapa saja memiliki link dapat melihat</em>).</li>
+                <li>Buka <strong>Tab C. Skor &amp; Kirim</strong>, isi kesimpulan, lalu klik <strong>☁️ Kirim ke Pusat (Google Sheets)</strong>.</li>
+              </ol>
+              <p class="text-[11px] text-slate-500 italic">Catatan: Data tetap bisa terkirim tanpa validasi dengan status <strong>Draft</strong>.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+              <p class="font-extrabold text-amber-900 text-sm">2. Fungsi &amp; Aksi Validator (Koordinator Wilayah)</p>
+              <ol class="list-decimal list-inside space-y-1">
+                <li>Klik tombol <strong>🔐 Validator</strong> di header, masukkan passcode, lalu aktifkan.</li>
+                <li>Buka <strong>Tab B. Instrumen 8 Aspek</strong> — akan muncul pilihan <strong>Skor (0–4)</strong> di pojok kanan atas setiap aspek.</li>
+                <li>Cek bukti dukung Kab/Kota lalu tentukan skor <strong>0–4</strong>. Nilai Akhir dihitung otomatis.</li>
+                <li>Buka <strong>Tab C. Skor &amp; Kirim</strong>, lalu klik kirim kembali agar status berubah menjadi <strong>Lengkap</strong>.</li>
+              </ol>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm text-blue-900 flex flex-wrap items-center justify-between gap-3">
@@ -523,6 +558,145 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: RUNDOWN & MATERI SESI I -->
+    <section id="panel-rundown" class="hidden space-y-6">
+      <!-- RUNDOWN ACARA -->
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-pgriBlue">📅 Rundown Acara Rakor &amp; Monev PGRI POWER</h2>
+            <p class="text-xs text-slate-500">Pelaksanaan 1 hari (protokoler PGRI: Indonesia Raya &amp; Mars PGRI) • Rekomendasi mulai 09.30 WIB mempertimbangkan peserta terjauh.</p>
+          </div>
+          <span class="text-xs font-bold bg-blue-50 text-pgriRoyal px-3 py-1 rounded-full border border-blue-200">Draft Koordinasi</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs md:text-sm border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-pgriBlue text-white text-left">
+                <th class="p-2.5 border border-slate-300 w-32">Waktu (WIB)</th>
+                <th class="p-2.5 border border-slate-300 w-16 text-center">Durasi</th>
+                <th class="p-2.5 border border-slate-300">Agenda Kegiatan</th>
+                <th class="p-2.5 border border-slate-300 w-44">Keterangan / PIC</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-slate-50">
+                <td class="p-2.5 border font-bold">09.00 – 09.30</td>
+                <td class="p-2.5 border text-center">30'</td>
+                <td class="p-2.5 border"><strong>Registrasi Peserta &amp; Coffee Morning</strong><br><span class="text-xs text-slate-600">Presensi, penerimaan kit rapat, &amp; cek jaringan Wi-Fi/laptop.</span></td>
+                <td class="p-2.5 border text-xs">Panitia / Tuan Rumah</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">09.30 – 10.15</td>
+                <td class="p-2.5 border text-center">45'</td>
+                <td class="p-2.5 border"><strong>Upacara Pembukaan (Protokoler PGRI)</strong><br><span class="text-xs text-slate-600">Pembukaan, Indonesia Raya, Mars PGRI, Doa, Sambutan Tuan Rumah, &amp; Pembukaan Koordinator Wilayah.</span></td>
+                <td class="p-2.5 border text-xs">MC, Dirigen, Tuan Rumah, &amp; Koordinator</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-2.5 border font-bold">10.15 – 10.30</td>
+                <td class="p-2.5 border text-center">15'</td>
+                <td class="p-2.5 border"><strong>Foto Bersama &amp; Persiapan Teknis</strong></td>
+                <td class="p-2.5 border text-xs">Operator / Panitia</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">10.30 – 11.15</td>
+                <td class="p-2.5 border text-center">45'</td>
+                <td class="p-2.5 border"><strong>Sesi I: Pemaparan Kebijakan &amp; AD/ART PGRI</strong><br><span class="text-xs text-slate-600">Arah kebijakan 200.000 guru melek AI &amp; Coding (2029) &amp; penguatan AD/ART.</span></td>
+                <td class="p-2.5 border text-xs">Tim Koordinator Wilayah</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-2.5 border font-bold">11.15 – 12.00</td>
+                <td class="p-2.5 border text-center">45'</td>
+                <td class="p-2.5 border"><strong>Sesi II: Praktik Baik (Best Practice)</strong><br><span class="text-xs text-slate-600">Penampilan &amp; sharing session Guru Berprestasi wilayah.</span></td>
+                <td class="p-2.5 border text-xs">Guru Berprestasi</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">12.00 – 13.00</td>
+                <td class="p-2.5 border text-center">60'</td>
+                <td class="p-2.5 border"><strong>ISHOMA</strong> (Istirahat, Sholat, &amp; Makan Siang)</td>
+                <td class="p-2.5 border text-xs">Panitia</td>
+              </tr>
+              <tr class="bg-blue-50/50">
+                <td class="p-2.5 border font-bold">13.00 – 14.30</td>
+                <td class="p-2.5 border text-center">90'</td>
+                <td class="p-2.5 border"><strong>Sesi III: Desk Monev &amp; Validasi e-Monev</strong><br><span class="text-xs text-slate-600">Konfirmasi 8 aspek instrumen, validasi bukti dukung, input skor, &amp; sinkronisasi peta.</span></td>
+                <td class="p-2.5 border text-xs">3 Meja Validator Paralel &amp; Peserta</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 border font-bold">14.30 – 15.15</td>
+                <td class="p-2.5 border text-center">45'</td>
+                <td class="p-2.5 border"><strong>Sesi IV: Diskusi Panel &amp; Solusi Isu Guru</strong><br><span class="text-xs text-slate-600">Pembahasan kendala daerah, aspirasi organisasi, &amp; RTL 2027.</span></td>
+                <td class="p-2.5 border text-xs">Moderator &amp; Peserta</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-2.5 border font-bold">15.15 – 15.45</td>
+                <td class="p-2.5 border text-center">30'</td>
+                <td class="p-2.5 border"><strong>Pleno Hasil Monev, Kesimpulan &amp; Penutupan</strong><br><span class="text-xs text-slate-600">Resume hasil, penandatanganan komitmen, &amp; doa penutup.</span></td>
+                <td class="p-2.5 border text-xs">Tim Koordinator &amp; MC</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RINGKASAN MATERI SESI I (ADAPTASI USULAN BU LAILATUL MUSYAROFAH) -->
+      <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="border-b pb-3">
+          <h2 class="text-lg font-extrabold text-pgriBlue">📚 Ringkasan Materi Sesi I: Kebijakan &amp; Evaluasi PGRI POWER</h2>
+          <p class="text-xs text-slate-500">Diadaptasi dari bahan presentasi <em>Materi_Sesi_I_PGRI_POWER</em> (Dr. Lailatul Musyarofah, M.Pd.).</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+            <p class="font-extrabold text-pgriBlue text-sm mb-1">01 • Arah Kebijakan</p>
+            <p class="text-slate-700">Menyamakan pemahaman target <strong>200.000 guru melek AI &amp; Coding hingga 2029</strong>: AI kritis &amp; etis, berpikir komputasional (Coding), serta jejaring organisasi hingga cabang.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <p class="font-extrabold text-emerald-900 text-sm mb-1">02 • Evaluasi Tahun Pertama</p>
+            <p class="text-slate-700">Memeriksa 4 fokus utama: <strong>Kelembagaan</strong> (SK Tim), <strong>Perencanaan</strong> (Proker), <strong>Diseminasi</strong> (jurnal cabang), dan <strong>Pelatihan</strong> (guru unik terlatih &amp; bukti dukung).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-purple-50 border border-purple-200">
+            <p class="font-extrabold text-purple-900 text-sm mb-1">03 • Aksi &amp; Tindak Lanjut</p>
+            <p class="text-slate-700">Membaca <strong>kesenjangan capaian</strong> (Target dikurangi Realisasi unik tanpa hitung ganda), memetakan cabang prioritas, &amp; menyepakati RTL 2027.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h3 class="font-extrabold text-pgriBlue text-sm">🚀 Strategi Percepatan &amp; Model Pelatihan</h3>
+            <ul class="list-disc list-inside space-y-1 text-slate-700">
+              <li><strong>Pemetaan:</strong> cabang aktif, jumlah anggota, kebutuhan, &amp; akses internet.</li>
+              <li><strong>Diseminasi &amp; Pelatihan Berjenjang:</strong> siapkan fasilitator lokal di cabang/klaster.</li>
+              <li><strong>Siklus Pelatihan Replikatif:</strong> <em>Sebelum</em> (survei &amp; perangkat) → <em>Saat</em> (praktik langsung &amp; 1 produk pembelajaran) → <em>Sesudah</em> (karya, refleksi, &amp; pendampingan).</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h3 class="font-extrabold text-pgriBlue text-sm">🏛️ Penguatan AD/ART &amp; Pembagian Peran</h3>
+            <ul class="list-disc list-inside space-y-1 text-slate-700">
+              <li><strong>Kabupaten/Kota:</strong> menetapkan tim, menyusun program, mengoordinasikan cabang, &amp; merekap capaian.</li>
+              <li><strong>Cabang:</strong> mendata anggota, menyebarluaskan informasi, &amp; mengorganisasi peserta.</li>
+              <li><strong>Tim PGRI POWER:</strong> menyiapkan materi, fasilitator, pendampingan, dokumentasi, &amp; pelaporan.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
+          <h3 class="font-extrabold text-amber-900 text-sm mb-2">🗓️ Usulan Langkah Percepatan 2027 (Untuk Dibahas &amp; Disepakati Forum)</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-slate-700">
+            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Jan–Mar:</strong> Finalisasi pemetaan cabang, target daerah, tim, &amp; kalender pelatihan.</div>
+            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Apr–Jun:</strong> Diseminasi, pelatihan awal, &amp; penyiapan fasilitator lokal.</div>
+            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Jul–Sep:</strong> Perluasan pelatihan ke cabang belum terjangkau &amp; pendampingan.</div>
+            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Okt–Des:</strong> Evaluasi capaian, validasi bukti, &amp; perbaikan tahun berikutnya.</div>
+          </div>
+        </div>
+
+        <p class="text-center text-xs md:text-sm font-bold text-pgriRoyal italic pt-1">
+          “Dari diseminasi menuju kompetensi, dari pelatihan menuju dampak. — PGRI POWER • Bergerak bersama hingga cabang.”
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer class="bg-slate-900 text-slate-400 text-center text-xs py-4 mt-8 no-print">
@@ -575,20 +749,20 @@
     };
 
     const JATIM_COORDS = {
-      "Kab. Banyuwangi": [-8.2215649, 114.3680865], "Kab. Situbondo": [-7.7205989, 114.0007983], "Kab. Bondowoso": [-7.9036777,113.8248601],
-      "Kab. Jember": [-8.133618,113.7250889], "Kab. Lumajang": [-8.1195503,113.2257875], "Kab. Probolinggo": [-7.7933546,113.2905734],
-      "Kota Probolinggo": [-7.7514867,113.2136232], "Kab. Pasuruan": [-7.6748966, 112.9438761], "Kota Pasuruan": [-7.6415191,112.9119423],
-      "Kota Surabaya": [-7.286163,112.7350045], "Kab. Sidoarjo": [-7.4485167,112.6941159], "Kab. Gresik": [-7.1603629, 112.6421274],
-      "Kab. Bangkalan": [-7.0441518,112.7375089], "Kab. Sampang": [-7.1875321,113.2364093], "Kab. Pamekasan": [-7.164865,113.4767897],
-      "Kab. Sumenep": [-7.0165975,113.879056], "Kab. Lamongan": [-7.1233161, 112.4187486], "Kab. Bojonegoro": [-7.1575274,111.8820542],
-      "Kab. Tuban": [-6.9041384,112.0790105],
-      "Kota Madiun": [-7.6403647,111.5444733], "Kab. Madiun": [-7.547192,111.6538508], "Kab. Magetan": [-7.6572815,111.3271407],
-      "Kab. Ngawi": [-7.4264454, 111.4331883], "Kab. Ponorogo": [-7.895386,111.4624831], "Kab. Pacitan": [-8.2051393,111.1013231],
-      "Kab. Nganjuk": [-7.5993724,111.8953753], "Kab. Jombang": [-7.5539772,112.2369159], "Kab. Mojokerto": [-7.4938969,112.438841],
-      "Kota Mojokerto": [-7.4695302,112.4470126,87],
-      "Kab. Malang": [-8.0855329, 112.5887441], "Kota Malang": [-7.9621462,112.6329113], "Kota Blitar": [-8.1001726,112.1795857],
-      "Kab. Blitar": [-8.0818771,112.1952989], "Kab. Tulungagung": [-8.1015349,111.8969542], "Kab. Trenggalek": [-8.0552996,111.7117537],
-      "Kota Batu": [-7.863885,112.5392393], "Kota Kediri": [-7.8020186,112.0085505], "Kab. Kediri": [-7.8124281,112.0649892]
+      "Kab. Banyuwangi": [-8.2215649, 114.3680865], "Kab. Situbondo": [-7.7205989, 114.0007983], "Kab. Bondowoso": [-7.9036777, 113.8248601],
+      "Kab. Jember": [-8.133618, 113.7250889], "Kab. Lumajang": [-8.1195503, 113.2257875], "Kab. Probolinggo": [-7.7933546, 113.2905734],
+      "Kota Probolinggo": [-7.7514867, 113.2136232], "Kab. Pasuruan": [-7.6748966, 112.9438761], "Kota Pasuruan": [-7.6415191, 112.9119423],
+      "Kota Surabaya": [-7.286163, 112.7350045], "Kab. Sidoarjo": [-7.4485167, 112.6941159], "Kab. Gresik": [-7.1603629, 112.6421274],
+      "Kab. Bangkalan": [-7.0441518, 112.7375089], "Kab. Sampang": [-7.1875321, 113.2364093], "Kab. Pamekasan": [-7.164865, 113.4767897],
+      "Kab. Sumenep": [-7.0165975, 113.879056], "Kab. Lamongan": [-7.1233161, 112.4187486], "Kab. Bojonegoro": [-7.1575274, 111.8820542],
+      "Kab. Tuban": [-6.9041384, 112.0790105],
+      "Kota Madiun": [-7.6403647, 111.5444733], "Kab. Madiun": [-7.547192, 111.6538508], "Kab. Magetan": [-7.6572815, 111.3271407],
+      "Kab. Ngawi": [-7.4264454, 111.4331883], "Kab. Ponorogo": [-7.895386, 111.4624831], "Kab. Pacitan": [-8.2051393, 111.1013231],
+      "Kab. Nganjuk": [-7.5993724, 111.8953753], "Kab. Jombang": [-7.5539772, 112.2369159], "Kab. Mojokerto": [-7.4938969, 112.438841],
+      "Kota Mojokerto": [-7.4695302, 112.4470126],
+      "Kab. Malang": [-8.0855329, 112.5887441], "Kota Malang": [-7.9621462, 112.6329113], "Kota Blitar": [-8.1001726, 112.1795857],
+      "Kab. Blitar": [-8.0818771, 112.1952989], "Kab. Tulungagung": [-8.1015349, 111.8969542], "Kab. Trenggalek": [-8.0552996, 111.7117537],
+      "Kota Batu": [-7.863885, 112.5392393], "Kota Kediri": [-7.8020186, 112.0085505], "Kab. Kediri": [-7.8124281, 112.0649892]
     };
 
     const WEIGHTS = { 1: 10, 2: 10, 3: 15, 4: 10, 5: 20, 6: 25, 7: 5, 8: 5 };
@@ -796,7 +970,7 @@
     }
 
     function switchTab(tab) {
-      ['dashboard', 'identitas', 'instrumen', 'rekap'].forEach(t => {
+      ['dashboard', 'identitas', 'instrumen', 'rekap', 'rundown'].forEach(t => {
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('tab-' + t);
         if (t === tab) {
@@ -885,7 +1059,6 @@
       const targetTotals = { '2026': 0, '2027': 0, '2028': 0, '2029': 0 };
       const realisasiTotals = { '2026': 0, '2027': 0, '2028': 0, '2029': 0 };
 
-      // Ambil baris terbaru per Kab_Kota per Tahun dari Google Sheets
       const latestByYearKab = {};
       allServerRows.forEach(row => {
         if (!row.Kab_Kota) return;
