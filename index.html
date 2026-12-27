@@ -6,7 +6,6 @@
   <title>e-Monev PGRI POWER Jawa Timur 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Leaflet.js untuk Peta Sebaran Interaktif -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -66,11 +65,12 @@
             <option value="2029" class="text-slate-900">2029</option>
           </select>
         </div>
-        <span id="validatorBadge" class="hidden text-xs bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-3 py-1.5 rounded-full font-semibold">
-          Mode Validator Aktif
-        </span>
-        <button onclick="openValidatorModal()" class="text-xs md:text-sm bg-pgriGold hover:bg-amber-400 text-slate-900 font-bold px-3 py-2 rounded-xl shadow transition">
-          🔐 Validator
+        <span id="accessBadge" class="hidden text-xs bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-3 py-1.5 rounded-full font-semibold"></span>
+        <button id="btnLoginAccess" onclick="openAccessModal()" class="text-xs md:text-sm bg-pgriGold hover:bg-amber-400 text-slate-900 font-bold px-3 py-2 rounded-xl shadow transition">
+          🔐 Masuk Akses
+        </button>
+        <button id="btnLogoutAccess" onclick="logoutAccess()" class="hidden text-xs md:text-sm bg-red-500/80 hover:bg-red-600 text-white font-bold px-3 py-2 rounded-xl shadow transition">
+          Keluar
         </button>
         <button onclick="syncFromServer()" class="text-xs md:text-sm bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/40 text-white font-semibold px-3 py-2 rounded-xl transition">
           🔄 Sinkron Peta
@@ -85,9 +85,9 @@
     <div class="bg-slate-900/30 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2 text-xs md:text-sm font-semibold">
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg bg-white text-pgriBlue shadow">📊 Dashboard & Peta</button>
-        <button onclick="switchTab('identitas')" id="tab-identitas" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏛️ A. Identitas</button>
-        <button onclick="switchTab('instrumen')" id="tab-instrumen" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📋 B. Instrumen 8 Aspek</button>
-        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏆 C. Skor & Kirim</button>
+        <button onclick="switchTab('identitas')" id="tab-identitas" class="tab-btn private-tab hidden whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏛️ A. Identitas</button>
+        <button onclick="switchTab('instrumen')" id="tab-instrumen" class="tab-btn private-tab hidden whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📋 B. Instrumen 8 Aspek</button>
+        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn private-tab hidden whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">🏆 C. Skor & Kirim</button>
         <button onclick="switchTab('rundown')" id="tab-rundown" class="tab-btn whitespace-nowrap px-4 py-1.5 rounded-lg text-white/90 hover:bg-white/10">📑 D. Rundown & Materi</button>
       </div>
     </div>
@@ -130,7 +130,7 @@
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
           <p class="text-[11px] md:text-xs font-semibold text-slate-500 uppercase">Status Sinkronisasi</p>
           <p id="dashStatus" class="text-sm md:text-base font-extrabold text-pgriCyan mt-1">Menghubungkan...</p>
-          <p id="dashRegionLabel" class="text-[11px] md:text-xs text-slate-500 mt-1 truncate">Pilih Kab/Kota di Tab A</p>
+          <p id="dashRegionLabel" class="text-[11px] md:text-xs text-slate-500 mt-1 truncate">Mode Publik (Lihat Hasil)</p>
         </div>
       </div>
 
@@ -197,7 +197,6 @@
         </div>
       </div>
 
-      <!-- PANDUAN RINGKAS PENGISIAN & VALIDATOR -->
       <div class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200">
         <details class="group">
           <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-pgriBlue text-sm md:text-base">
@@ -205,26 +204,21 @@
             <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2.5 py-1 rounded-full group-open:hidden">Buka</span>
             <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full hidden group-open:inline">Tutup</span>
           </summary>
-
           <div class="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 leading-relaxed">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <p class="font-extrabold text-pgriBlue text-sm">1. Alur Pengisi Data (Kabupaten/Kota)</p>
+              <p class="font-extrabold text-pgriBlue text-sm">1. Pengunjung Umum vs. Pengisi (Kab/Kota)</p>
               <ol class="list-decimal list-inside space-y-1">
-                <li>Pilih <strong>Tahun Monitoring</strong> di pojok kanan atas (default: 2026).</li>
-                <li>Lengkapi <strong>Tab A. Identitas</strong> (wilayah, Kab/Kota, nama Ketua, jumlah cabang/ranting, &amp; guru sasaran).</li>
-                <li>Isi <strong>Tab B. Instrumen 8 Aspek</strong> beserta tautan Google Drive bukti dukung (akses: <em>Siapa saja memiliki link dapat melihat</em>).</li>
-                <li>Buka <strong>Tab C. Skor &amp; Kirim</strong>, isi kesimpulan, lalu klik <strong>☁️ Kirim ke Pusat (Google Sheets)</strong>.</li>
+                <li>Pengunjung umum bebas melihat <strong>Dashboard, Peta, Grafik, &amp; Rundown</strong>.</li>
+                <li>Pengurus Kab/Kota wajib klik <strong>🔐 Masuk Akses</strong> dan memasukkan PIN Kab/Kota masing-masing untuk membuka Tab A–C.</li>
+                <li>Lengkapi data &amp; link Google Drive, lalu klik <strong>☁️ Kirim ke Pusat</strong> (status otomatis <strong>Draft</strong>).</li>
               </ol>
-              <p class="text-[11px] text-slate-500 italic">Catatan: Data tetap bisa terkirim tanpa validasi dengan status <strong>Draft</strong>.</p>
             </div>
-
             <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-              <p class="font-extrabold text-amber-900 text-sm">2. Fungsi &amp; Aksi Validator (Koordinator Wilayah)</p>
+              <p class="font-extrabold text-amber-900 text-sm">2. Validator (12 Koordinator Wilayah)</p>
               <ol class="list-decimal list-inside space-y-1">
-                <li>Klik tombol <strong>🔐 Validator</strong> di header, masukkan passcode, lalu aktifkan.</li>
-                <li>Buka <strong>Tab B. Instrumen 8 Aspek</strong> — akan muncul pilihan <strong>Skor (0–4)</strong> di pojok kanan atas setiap aspek.</li>
-                <li>Cek bukti dukung Kab/Kota lalu tentukan skor <strong>0–4</strong>. Nilai Akhir dihitung otomatis.</li>
-                <li>Buka <strong>Tab C. Skor &amp; Kirim</strong>, lalu klik kirim kembali agar status berubah menjadi <strong>Lengkap</strong>.</li>
+                <li>Klik <strong>🔐 Masuk Akses</strong> dan masukkan PIN Validator masing-masing.</li>
+                <li>Tab A–C serta kolom <strong>Skor (0–4)</strong> di Tab B akan terbuka otomatis.</li>
+                <li>Nilai setiap aspek dan kirim ulang agar status berubah menjadi <strong>Lengkap</strong> dan nama validator tercatat di server.</li>
               </ol>
             </div>
           </div>
@@ -236,7 +230,7 @@
           <p class="font-bold">Catatan Kesepakatan Rapat Virtual 19 Desember 2026:</p>
           <p class="text-xs mt-1">Peserta 5 orang (3 Pengurus Kab/Kota + 2 Tim PGRI POWER). Seragam batik PGRI POWER ditangguhkan menunggu surat resmi PB. Rakor turut menampilkan Guru Berprestasi, pemaparan AD/ART PGRI, serta diskusi solusi persoalan guru.</p>
         </div>
-        <button onclick="switchTab('identitas')" class="bg-pgriBlue hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Mulai Isi Instrumen →</button>
+        <button onclick="openAccessModal()" class="bg-pgriBlue hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition">🔐 Masuk untuk Mengisi →</button>
       </div>
     </section>
 
@@ -318,7 +312,7 @@
             <h3 class="font-extrabold text-pgriBlue">1. Kepemilikan SK Tim PGRI POWER <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 10%</span></h3>
             <p class="text-xs text-slate-500">Bukti wajib: Tautan (Google Drive) SK Tim format PDF.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_1" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -341,7 +335,7 @@
             <h3 class="font-extrabold text-pgriBlue">2. Kepemilikan Program Kerja <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 10%</span></h3>
             <p class="text-xs text-slate-500">Bukti wajib: Tautan Program Kerja PGRI POWER Kab/Kota.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_2" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -364,7 +358,7 @@
             <h3 class="font-extrabold text-pgriBlue">3. Keterlaksanaan Diseminasi (Min. hingga Cabang) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 15%</span></h3>
             <p class="text-xs text-slate-500">Bukti wajib: Jurnal kegiatan diseminasi.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_3" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -389,7 +383,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button onclick="addExpertRow()" class="no-print text-xs bg-pgriCyan hover:bg-cyan-600 text-white font-bold px-3 py-1.5 rounded-lg">+ Tambah Tim Ahli</button>
-            <div class="validator-score hidden">
+            <div class="validator-score">
               <label class="text-xs font-bold mr-1">Skor:</label>
               <select id="skor_4" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
                 <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -420,7 +414,7 @@
             <h3 class="font-extrabold text-pgriBlue">5. Intensitas Pelatihan KKA & Pengembangan Kompetensi <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 20%</span></h3>
             <p class="text-xs text-slate-500">Bukti wajib: Jurnal pelatihan & contoh produk/output guru.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_5" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -443,7 +437,7 @@
             <h3 class="font-extrabold text-pgriBlue">6. Pencapaian Target 200.000 Guru Melek AI & Coding (2029) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 25%</span></h3>
             <p class="text-xs text-slate-500">Perhitungan persen capaian dan gap otomatis.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_6" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -471,7 +465,7 @@
             <h3 class="font-extrabold text-pgriBlue">7. Kendala Pelaksanaan Program <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 5%</span></h3>
             <p class="text-xs text-slate-500">Uraikan 3 kendala utama & kebutuhan dukungan.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_7" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -488,7 +482,7 @@
             <h3 class="font-extrabold text-pgriBlue">8. Rencana Tindak Lanjut (RTL) <span class="text-xs font-semibold text-pgriRoyal bg-blue-50 px-2 py-0.5 rounded-full">Bobot 5%</span></h3>
             <p class="text-xs text-slate-500">Langkah strategis, penanggung jawab, dan batas waktu.</p>
           </div>
-          <div class="validator-score hidden">
+          <div class="validator-score">
             <label class="text-xs font-bold mr-1">Skor (0-4):</label>
             <select id="skor_8" onchange="calculateScore()" class="rounded-lg border border-pgriGold bg-amber-50 px-2 py-1 text-sm font-bold">
               <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
@@ -505,7 +499,7 @@
         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4 mb-5">
           <div>
             <h2 class="text-lg font-extrabold text-pgriBlue">C. Rekapitulasi Penilaian & Kirim ke Pusat</h2>
-            <p class="text-xs text-slate-500">Rumus: Σ ((Skor / 4) × Bobot). Skor diisi oleh Koordinator melalui Mode Validator.</p>
+            <p class="text-xs text-slate-500">Pengiriman akan diverifikasi oleh server Google Apps Script menggunakan PIN Akses Anda.</p>
           </div>
           <div class="flex flex-wrap gap-2 no-print">
             <button id="btnSubmitSheets" onclick="submitToSheets()" class="bg-pgriRoyal hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow flex items-center gap-1.5">
@@ -561,7 +555,6 @@
 
     <!-- TAB 5: RUNDOWN & MATERI SESI I -->
     <section id="panel-rundown" class="hidden space-y-6">
-      <!-- RUNDOWN ACARA -->
       <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4">
           <div>
@@ -641,7 +634,6 @@
         </div>
       </div>
 
-      <!-- RINGKASAN MATERI SESI I (ADAPTASI USULAN BU LAILATUL MUSYAROFAH) -->
       <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-200 space-y-5">
         <div class="border-b pb-3">
           <h2 class="text-lg font-extrabold text-pgriBlue">📚 Ringkasan Materi Sesi I: Kebijakan &amp; Evaluasi PGRI POWER</h2>
@@ -663,35 +655,6 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <h3 class="font-extrabold text-pgriBlue text-sm">🚀 Strategi Percepatan &amp; Model Pelatihan</h3>
-            <ul class="list-disc list-inside space-y-1 text-slate-700">
-              <li><strong>Pemetaan:</strong> cabang aktif, jumlah anggota, kebutuhan, &amp; akses internet.</li>
-              <li><strong>Diseminasi &amp; Pelatihan Berjenjang:</strong> siapkan fasilitator lokal di cabang/klaster.</li>
-              <li><strong>Siklus Pelatihan Replikatif:</strong> <em>Sebelum</em> (survei &amp; perangkat) → <em>Saat</em> (praktik langsung &amp; 1 produk pembelajaran) → <em>Sesudah</em> (karya, refleksi, &amp; pendampingan).</li>
-            </ul>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <h3 class="font-extrabold text-pgriBlue text-sm">🏛️ Penguatan AD/ART &amp; Pembagian Peran</h3>
-            <ul class="list-disc list-inside space-y-1 text-slate-700">
-              <li><strong>Kabupaten/Kota:</strong> menetapkan tim, menyusun program, mengoordinasikan cabang, &amp; merekap capaian.</li>
-              <li><strong>Cabang:</strong> mendata anggota, menyebarluaskan informasi, &amp; mengorganisasi peserta.</li>
-              <li><strong>Tim PGRI POWER:</strong> menyiapkan materi, fasilitator, pendampingan, dokumentasi, &amp; pelaporan.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs">
-          <h3 class="font-extrabold text-amber-900 text-sm mb-2">🗓️ Usulan Langkah Percepatan 2027 (Untuk Dibahas &amp; Disepakati Forum)</h3>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-slate-700">
-            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Jan–Mar:</strong> Finalisasi pemetaan cabang, target daerah, tim, &amp; kalender pelatihan.</div>
-            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Apr–Jun:</strong> Diseminasi, pelatihan awal, &amp; penyiapan fasilitator lokal.</div>
-            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Jul–Sep:</strong> Perluasan pelatihan ke cabang belum terjangkau &amp; pendampingan.</div>
-            <div class="bg-white p-2.5 rounded-lg border border-amber-200"><strong class="text-pgriBlue">Okt–Des:</strong> Evaluasi capaian, validasi bukti, &amp; perbaikan tahun berikutnya.</div>
-          </div>
-        </div>
-
         <p class="text-center text-xs md:text-sm font-bold text-pgriRoyal italic pt-1">
           “Dari diseminasi menuju kompetensi, dari pelatihan menuju dampak. — PGRI POWER • Bergerak bersama hingga cabang.”
         </p>
@@ -703,16 +666,16 @@
     © 2026 PGRI POWER Provinsi Jawa Timur • Aplikasi Modern Monitoring & Evaluasi Wilayah
   </footer>
 
-  <!-- MODAL VALIDATOR -->
-  <div id="validatorModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+  <!-- MODAL MASUK AKSES (PIN) -->
+  <div id="accessModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-pgriBlue">Akses Mode Validator</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan passcode Koordinator Provinsi untuk membuka kolom penilaian skor (0–4).</p>
-      <input type="password" id="passcodeInput" placeholder="Passcode (PGRIPOWERJATIM)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mb-3 outline-none focus:ring-2 focus:ring-pgriRoyal">
-      <p id="passcodeError" class="hidden text-xs text-red-600 font-semibold mb-3">Passcode salah. Silakan coba lagi.</p>
+      <h3 class="text-lg font-extrabold text-pgriBlue">Masuk Akses Pengisi / Validator</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan <strong>PIN Kab/Kota</strong> (untuk mengisi data) atau <strong>PIN Validator</strong> (untuk menilai). PIN akan diverifikasi langsung oleh server Google Apps Script saat pengiriman.</p>
+      <input type="password" id="pinInput" placeholder="Contoh: MJK-81W8 atau VAL3-ALB65" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mb-3 outline-none focus:ring-2 focus:ring-pgriRoyal uppercase">
+      <p id="pinError" class="hidden text-xs text-red-600 font-semibold mb-3">PIN tidak boleh kosong.</p>
       <div class="flex justify-end gap-2">
-        <button onclick="closeValidatorModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
-        <button onclick="verifyValidator()" class="px-4 py-2 text-xs font-bold bg-pgriBlue text-white rounded-xl hover:bg-blue-900">Aktifkan</button>
+        <button onclick="closeAccessModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+        <button onclick="activateAccess()" class="px-4 py-2 text-xs font-bold bg-pgriBlue text-white rounded-xl hover:bg-blue-900">Buka Akses</button>
       </div>
     </div>
   </div>
@@ -773,9 +736,66 @@
     let allServerRows = [];
     let serverDataMap = {};
     let currentYear = localStorage.getItem('monev_pgri_power_active_year') || '2026';
+    let sessionPIN = sessionStorage.getItem('monev_pgri_power_pin') || '';
 
     function getStorageKey(year) {
       return `monev_pgri_power_jatim_${year}`;
+    }
+
+    function openAccessModal() {
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinInput').value = sessionPIN;
+      document.getElementById('accessModal').classList.remove('hidden');
+    }
+
+    function closeAccessModal() {
+      document.getElementById('accessModal').classList.add('hidden');
+    }
+
+    function activateAccess() {
+      const val = document.getElementById('pinInput').value.trim().toUpperCase();
+      if (!val) {
+        document.getElementById('pinError').classList.remove('hidden');
+        return;
+      }
+      sessionPIN = val;
+      sessionStorage.setItem('monev_pgri_power_pin', sessionPIN);
+      applyAccessUI();
+      closeAccessModal();
+      switchTab('identitas');
+    }
+
+    function logoutAccess() {
+      sessionPIN = '';
+      sessionStorage.removeItem('monev_pgri_power_pin');
+      applyAccessUI();
+      switchTab('dashboard');
+    }
+
+    function applyAccessUI() {
+      const hasPin = !!sessionPIN;
+      document.querySelectorAll('.private-tab').forEach(el => {
+        el.classList.toggle('hidden', !hasPin);
+      });
+      const badge = document.getElementById('accessBadge');
+      const btnLogin = document.getElementById('btnLoginAccess');
+      const btnLogout = document.getElementById('btnLogoutAccess');
+      const isValidatorPin = sessionPIN.startsWith('VAL');
+
+      if (hasPin) {
+        badge.textContent = isValidatorPin ? 'Mode Validator Aktif' : 'Mode Pengisi Aktif';
+        badge.classList.remove('hidden');
+        btnLogin.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        btnLogin.classList.remove('hidden');
+        btnLogout.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.validator-score').forEach(el => {
+        el.classList.toggle('hidden', !isValidatorPin);
+      });
     }
 
     function extractRowYear(row) {
@@ -892,6 +912,10 @@
     }
 
     async function submitToSheets() {
+      if (!sessionPIN) {
+        openAccessModal();
+        return;
+      }
       const btn = document.getElementById('btnSubmitSheets');
       const fb = document.getElementById('submitFeedback');
       const kab = document.getElementById('kabkota').value;
@@ -900,10 +924,11 @@
       btn.disabled = true;
       btn.textContent = '⏳ Mengirim...';
       fb.className = 'mb-5 p-3 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200';
-      fb.textContent = 'Sedang mengirim data ke Database e-Monev PGRI POWER Jawa Timur...';
+      fb.textContent = 'Sedang mengirim & memverifikasi PIN ke server Google Apps Script...';
       fb.classList.remove('hidden');
 
       const payload = {
+        PIN_Akses: sessionPIN,
         Wilayah: document.getElementById('wilayah').value,
         Kab_Kota: kab,
         Tgl_Isi: document.getElementById('tgl_isi').value,
@@ -958,8 +983,8 @@
           body: JSON.stringify(payload)
         });
         fb.className = 'mb-5 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
-        fb.textContent = `✔ Data ${kab} berhasil dikirim ke Google Sheets Pusat! Peta akan diperbarui dalam beberapa detik.`;
-        setTimeout(() => syncFromServer(), 2000);
+        fb.textContent = `✔ Permintaan kirim untuk ${kab} telah dikirim. Apabila PIN sesuai, peta akan terbarui dalam beberapa detik.`;
+        setTimeout(() => syncFromServer(), 2500);
       } catch (err) {
         fb.className = 'mb-5 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-800 border border-red-200';
         fb.textContent = 'Gagal mengirim data. Pastikan koneksi internet aktif dan coba lagi.';
@@ -970,6 +995,10 @@
     }
 
     function switchTab(tab) {
+      if (['identitas', 'instrumen', 'rekap'].includes(tab) && !sessionPIN) {
+        openAccessModal();
+        return;
+      }
       ['dashboard', 'identitas', 'instrumen', 'rekap', 'rundown'].forEach(t => {
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('tab-' + t);
@@ -990,7 +1019,7 @@
       const w = document.getElementById('wilayah').value;
       const sel = document.getElementById('kabkota');
       sel.innerHTML = REGIONS[w].map(k => `<option value="${k}" ${k === selectedVal ? 'selected' : ''}>${k}</option>`).join('');
-      document.getElementById('dashRegionLabel').textContent = sel.value || 'Pilih Kab/Kota';
+      document.getElementById('dashRegionLabel').textContent = sessionPIN ? (sel.value || 'Pilih Kab/Kota') : 'Mode Publik (Lihat Hasil)';
     }
 
     function addExpertRow(data = { nama: '', cabang: '', ahli: '', wa: '' }) {
@@ -1073,14 +1102,8 @@
       });
 
       const hasServerData = Object.keys(latestByYearKab).length > 0;
-      const chartTargetData = years.map(y => {
-        if (hasServerData) return targetTotals[y];
-        return (y === currentYear) ? (target || 0) : 0;
-      });
-      const chartRealisasiData = years.map(y => {
-        if (hasServerData) return realisasiTotals[y];
-        return (y === currentYear) ? (realisasi || 0) : 0;
-      });
+      const chartTargetData = years.map(y => hasServerData ? targetTotals[y] : (y === currentYear ? target : 0));
+      const chartRealisasiData = years.map(y => hasServerData ? realisasiTotals[y] : (y === currentYear ? realisasi : 0));
 
       const ctx = document.getElementById('targetChart').getContext('2d');
       if (targetChart) targetChart.destroy();
@@ -1097,27 +1120,13 @@
       });
     }
 
-    function openValidatorModal() { document.getElementById('validatorModal').classList.remove('hidden'); }
-    function closeValidatorModal() { document.getElementById('validatorModal').classList.add('hidden'); }
-    function verifyValidator() {
-      const val = document.getElementById('passcodeInput').value.trim().toUpperCase();
-      if (val === 'PGRIPOWERJATIM') {
-        document.querySelectorAll('.validator-score').forEach(el => el.classList.remove('hidden'));
-        document.getElementById('validatorBadge').classList.remove('hidden');
-        document.getElementById('passcodeError').classList.add('hidden');
-        closeValidatorModal();
-      } else {
-        document.getElementById('passcodeError').classList.remove('hidden');
-      }
-    }
-
     function saveData() {
       const ids = ['wilayah','kabkota','tgl_isi','nama_ketua','ketua_power','periode','jml_cabang','jml_ranting','jml_guru_sasaran','nama_petugas','wa_petugas','guru_berprestasi','isu_guru','link_sk','link_proker','d_cabang_sudah','d_cabang_belum','d_kegiatan','d_peserta','link_jurnal_diseminasi','p_jml_pelatihan','p_peserta','p_praktik','p_produk','link_jurnal_kka','t_target_2026','t_realisasi_2026','kendala_desk','rtl_desk','kesimpulan_desk','skor_1','skor_2','skor_3','skor_4','skor_5','skor_6','skor_7','skor_8'];
       const data = { experts };
       ids.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.value; });
       ['a1_1','a1_2','a1_3','a1_4','a2_1','a2_2','a2_3','a2_4'].forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.checked; });
       localStorage.setItem(getStorageKey(currentYear), JSON.stringify(data));
-      document.getElementById('dashRegionLabel').textContent = document.getElementById('kabkota').value || 'Pilih Kab/Kota';
+      document.getElementById('dashRegionLabel').textContent = sessionPIN ? (document.getElementById('kabkota').value || 'Pilih Kab/Kota') : 'Mode Publik (Lihat Hasil)';
       const activeKab = document.getElementById('kabkota').value;
       document.getElementById('sign_ketua_label').textContent = activeKab ? `Ketua PGRI ${activeKab}` : 'Ketua PGRI Kabupaten/Kota';
       document.getElementById('sign_ketua').textContent = document.getElementById('nama_ketua').value ? `( ${document.getElementById('nama_ketua').value} )` : '(........................................)';
@@ -1156,6 +1165,7 @@
     function loadData() {
       syncYearLabels();
       loadFormForYear(currentYear);
+      applyAccessUI();
       updateChart();
       initMap();
       syncFromServer();
