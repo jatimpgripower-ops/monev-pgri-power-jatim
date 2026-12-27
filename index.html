@@ -1018,7 +1018,8 @@
     function populateKabKota(selectedVal = '') {
       const w = document.getElementById('wilayah').value;
       const sel = document.getElementById('kabkota');
-      sel.innerHTML = REGIONS[w].map(k => `<option value="${k}" ${k === selectedVal ? 'selected' : ''}>${k}</option>`).join('');
+      const list = REGIONS[w] || [];
+      sel.innerHTML = list.map(k => `<option value="${k}" ${k === selectedVal ? 'selected' : ''}>${k}</option>`).join('');
       document.getElementById('dashRegionLabel').textContent = sessionPIN ? (sel.value || 'Pilih Kab/Kota') : 'Mode Publik (Lihat Hasil)';
     }
 
@@ -1150,9 +1151,16 @@
         return;
       }
       const data = JSON.parse(raw);
+      // Set Wilayah lebih dulu agar daftar Kab/Kota yang diisi sesuai
+      if (data.wilayah && REGIONS[data.wilayah]) {
+        document.getElementById('wilayah').value = data.wilayah;
+      }
       populateKabKota(data.kabkota || '');
       Object.keys(data).forEach(k => {
-        if (k === 'experts') { experts = data.experts || []; return; }
+        if (k === 'experts' || k === 'wilayah' || k === 'kabkota') {
+          if (k === 'experts') experts = data.experts || [];
+          return;
+        }
         const el = document.getElementById(k);
         if (!el) return;
         if (el.type === 'checkbox') el.checked = !!data[k];
