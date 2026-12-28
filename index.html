@@ -139,9 +139,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base font-bold text-pgriBlue">🗺️ Peta Sebaran Wilayah Binaan PGRI POWER Jawa Timur</h2>
-            <p class="text-xs text-slate-500">Klik titik Kabupaten/Kota untuk melihat Wilayah Binaan, Koordinator, Status Laporan, <strong>Street View Kantor PGRI</strong>, dan Nilai Akhir dari Google Sheets.</p>
+            <p class="text-xs text-slate-500">Klik titik <strong>Pusat Provinsi (GGI)</strong> untuk melihat akumulasi seluruh Jatim, atau titik Kabupaten/Kota untuk melihat detail, <strong>Street View</strong>, dan Nilai Akhir dari Google Sheets.</p>
           </div>
           <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200"><span class="w-2.5 h-2.5 rounded-full bg-red-600 ring-1 ring-amber-400"></span> Pusat Jatim (GGI)</span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Jatim I</span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Jatim II</span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Jatim III</span>
@@ -910,6 +911,71 @@
           marker.addTo(markerLayer);
         });
       });
+
+      // --- NODE KHUSUS PUSAT PROVINSI (GRAHA GURU INDONESIA / PGRI JATIM) ---
+      const provCoord = [-7.3045, 112.7347]; // Jl. A. Yani Wonokromo, Surabaya
+      const rowsTahunAktif = Object.values(serverDataMap);
+      const jmlLapor = rowsTahunAktif.length;
+      let totalTargetJatim = 0;
+      let totalRealisasiJatim = 0;
+      let sumNilai = 0;
+      let countDinilai = 0;
+
+      rowsTahunAktif.forEach(r => {
+        totalTargetJatim += Number(r.Target_2026 || 0);
+        totalRealisasiJatim += Number(r.Realisasi_2026 || 0);
+        const n = Number(r.Nilai_Akhir || 0);
+        if (n > 0) {
+          sumNilai += n;
+          countDinilai++;
+        }
+      });
+
+      const persenJatim = totalTargetJatim > 0
+        ? ((totalRealisasiJatim / totalTargetJatim) * 100).toFixed(1)
+        : 0;
+      const rataNilaiJatim = countDinilai > 0
+        ? (sumNilai / countDinilai).toFixed(1)
+        : '0.0';
+
+      const provMarker = L.circleMarker(provCoord, {
+        radius: 11,
+        fillColor: '#DC2626', // Merah PGRI
+        color: '#F59E0B',     // Bingkai Emas
+        weight: 3,
+        opacity: 1,
+        fillOpacity: 0.95
+      });
+
+      const provStreetView = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${provCoord[0]},${provCoord[1]}`;
+      const provGmaps = `https://www.google.com/maps/search/?api=1&query=${provCoord[0]},${provCoord[1]}`;
+
+      provMarker.bindPopup(`
+        <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:12px;min-width:230px;">
+          <div style="font-size:11px;font-weight:800;color:#DC2626;text-transform:uppercase;">★ Pusat Provinsi Jawa Timur</div>
+          <strong style="font-size:13px;">PGRI Jawa Timur / GGI</strong><br>
+          <small style="color:#475569;">Jl. A. Yani, Wonokromo, Surabaya</small>
+          <div style="margin-top:6px;padding:7px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;line-height:1.5;">
+            Laporan Masuk: <strong>${jmlLapor} / 38 Kab/Kota</strong><br>
+            Sudah Dinilai: <strong>${countDinilai} daerah</strong><br>
+            Rata-rata Nilai: <strong>${rataNilaiJatim}</strong><br>
+            Target ${currentYear}: <strong>${totalTargetJatim.toLocaleString('id-ID')}</strong><br>
+            Realisasi ${currentYear}: <strong>${totalRealisasiJatim.toLocaleString('id-ID')} (${persenJatim}%)</strong>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;">
+            <a href="${provStreetView}" target="_blank" rel="noopener noreferrer"
+               style="flex:1;text-align:center;background:#1D4ED8;color:#FFFFFF;padding:5px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">
+              🚶 Street View
+            </a>
+            <a href="${provGmaps}" target="_blank" rel="noopener noreferrer"
+               style="flex:1;text-align:center;background:#0F2B5B;color:#FFFFFF;padding:5px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">
+              📍 Rute / Peta
+            </a>
+          </div>
+        </div>
+      `);
+      provMarker.addTo(markerLayer);
+      provMarker.bringToFront();
     }
 
     async function syncFromServer() {
