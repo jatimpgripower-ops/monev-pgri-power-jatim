@@ -139,7 +139,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base font-bold text-pgriBlue">🗺️ Peta Sebaran Wilayah Binaan PGRI POWER Jawa Timur</h2>
-            <p class="text-xs text-slate-500">Klik titik Kabupaten/Kota untuk melihat Wilayah Binaan, Koordinator, Status Laporan, dan Nilai Akhir dari Google Sheets.</p>
+            <p class="text-xs text-slate-500">Klik titik Kabupaten/Kota untuk melihat Wilayah Binaan, Koordinator, Status Laporan, <strong>Street View Kantor PGRI</strong>, dan Nilai Akhir dari Google Sheets.</p>
           </div>
           <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Jatim I</span>
@@ -860,6 +860,7 @@
         REGIONS[wilayah].forEach(kab => {
           const coord = JATIM_COORDS[kab];
           if (!coord) return;
+          const [lat, lng] = coord;
           const srv = serverDataMap[kab];
           const hasData = !!srv;
           const marker = L.circleMarker(coord, {
@@ -881,12 +882,29 @@
                  Belum ada kiriman data ke pusat
                </div>`;
 
+          const streetViewUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
+          const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+          const actionButtonsHtml = `
+            <div style="margin-top:8px;display:flex;gap:6px;">
+              <a href="${streetViewUrl}" target="_blank" rel="noopener noreferrer"
+                 style="flex:1;text-align:center;background:#1D4ED8;color:#FFFFFF;padding:5px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">
+                🚶 Street View
+              </a>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer"
+                 style="flex:1;text-align:center;background:#0F2B5B;color:#FFFFFF;padding:5px 6px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">
+                📍 Rute / Peta
+              </a>
+            </div>
+          `;
+
           marker.bindPopup(`
-            <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:12px;min-width:190px;">
+            <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:12px;min-width:210px;">
               <strong>${kab}</strong><br>
               <span style="color:${color};font-weight:700;">${wilayah}</span><br>
               <small style="color:#475569;">${COORDINATORS[wilayah]}</small>
               ${statusHtml}
+              ${actionButtonsHtml}
             </div>
           `);
           marker.addTo(markerLayer);
@@ -1151,7 +1169,6 @@
         return;
       }
       const data = JSON.parse(raw);
-      // Set Wilayah lebih dulu agar daftar Kab/Kota yang diisi sesuai
       if (data.wilayah && REGIONS[data.wilayah]) {
         document.getElementById('wilayah').value = data.wilayah;
       }
