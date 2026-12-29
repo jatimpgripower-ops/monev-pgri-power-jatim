@@ -1109,37 +1109,68 @@
 
     function loadFromServerToForm(kab) {
       const srv = serverDataMap[kab];
-      if (!srv) return; // Belum ada kiriman dari Kab/Kota ini
+      const fieldIds = [
+        'tgl_isi', 'nama_ketua', 'ketua_power', 'jml_cabang', 'jml_ranting',
+        'jml_guru_sasaran', 'nama_petugas', 'wa_petugas', 'guru_berprestasi',
+        'isu_guru', 'link_sk', 'link_proker', 'd_cabang_sudah', 'd_cabang_belum',
+        'd_kegiatan', 'd_peserta', 'link_jurnal_diseminasi', 'p_jml_pelatihan',
+        'p_peserta', 'p_praktik', 'p_produk', 'link_jurnal_kka',
+        't_target_2026', 't_realisasi_2026', 'kendala_desk', 'rtl_desk', 'kesimpulan_desk'
+      ];
 
+      // Jika Kab/Kota belum ada datanya di Google Sheets -> kosongkan seluruh form
+      if (!srv) {
+        fieldIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const periodeEl = document.getElementById('periode');
+        if (periodeEl) periodeEl.value = `Desember ${currentYear}`;
+        for (let i = 1; i <= 8; i++) {
+          const skorEl = document.getElementById('skor_' + i);
+          if (skorEl) skorEl.value = '0';
+        }
+        ['a1_1','a1_2','a1_3','a1_4','a2_1','a2_2','a2_3','a2_4'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        });
+        experts = [];
+        renderExperts();
+        calculateScore();
+        updateChart();
+        return;
+      }
+
+      // Jika Kab/Kota SUDAH ada datanya -> isi otomatis dari Google Sheets
       const mapping = {
-        tgl_isi: srv.Tgl_Isi,
-        nama_ketua: srv.Nama_Ketua,
-        ketua_power: srv.Ketua_Power,
-        periode: srv.Periode,
-        jml_cabang: srv.Jml_Cabang,
-        jml_ranting: srv.Jml_Ranting,
-        jml_guru_sasaran: srv.Jml_Guru_Sasaran,
-        nama_petugas: srv.Nama_Petugas,
-        wa_petugas: srv.WA_Petugas,
-        guru_berprestasi: srv.Guru_Berprestasi,
-        isu_guru: srv.Isu_Guru,
-        link_sk: srv.Link_SK,
-        link_proker: srv.Link_Proker,
-        d_cabang_sudah: srv.D_Cabang_Sudah,
-        d_cabang_belum: srv.D_Cabang_Belum,
-        d_kegiatan: srv.D_Kegiatan,
-        d_peserta: srv.D_Peserta,
-        link_jurnal_diseminasi: srv.Link_Jurnal_Diseminasi,
-        p_jml_pelatihan: srv.P_Jml_Pelatihan,
-        p_peserta: srv.P_Peserta,
-        p_praktik: srv.P_Praktik,
-        p_produk: srv.P_Produk,
-        link_jurnal_kka: srv.Link_Jurnal_KKA,
-        t_target_2026: srv.Target_2026,
-        t_realisasi_2026: srv.Realisasi_2026,
-        kendala_desk: srv.Kendala,
-        rtl_desk: srv.RTL,
-        kesimpulan_desk: srv.Kesimpulan,
+        tgl_isi: srv.Tgl_Isi || '',
+        nama_ketua: srv.Nama_Ketua || '',
+        ketua_power: srv.Ketua_Power || '',
+        periode: srv.Periode || `Desember ${currentYear}`,
+        jml_cabang: srv.Jml_Cabang || '',
+        jml_ranting: srv.Jml_Ranting || '',
+        jml_guru_sasaran: srv.Jml_Guru_Sasaran || '',
+        nama_petugas: srv.Nama_Petugas || '',
+        wa_petugas: srv.WA_Petugas || '',
+        guru_berprestasi: srv.Guru_Berprestasi || '',
+        isu_guru: srv.Isu_Guru || '',
+        link_sk: srv.Link_SK || '',
+        link_proker: srv.Link_Proker || '',
+        d_cabang_sudah: srv.D_Cabang_Sudah || '',
+        d_cabang_belum: srv.D_Cabang_Belum || '',
+        d_kegiatan: srv.D_Kegiatan || '',
+        d_peserta: srv.D_Peserta || '',
+        link_jurnal_diseminasi: srv.Link_Jurnal_Diseminasi || '',
+        p_jml_pelatihan: srv.P_Jml_Pelatihan || '',
+        p_peserta: srv.P_Peserta || '',
+        p_praktik: srv.P_Praktik || '',
+        p_produk: srv.P_Produk || '',
+        link_jurnal_kka: srv.Link_Jurnal_KKA || '',
+        t_target_2026: srv.Target_2026 || '',
+        t_realisasi_2026: srv.Realisasi_2026 || '',
+        kendala_desk: srv.Kendala || '',
+        rtl_desk: srv.RTL || '',
+        kesimpulan_desk: srv.Kesimpulan || '',
         skor_1: srv.Skor_1 || 0,
         skor_2: srv.Skor_2 || 0,
         skor_3: srv.Skor_3 || 0,
@@ -1152,7 +1183,7 @@
 
       Object.keys(mapping).forEach(id => {
         const el = document.getElementById(id);
-        if (el && mapping[id] !== undefined) el.value = mapping[id];
+        if (el) el.value = mapping[id];
       });
 
       try {
