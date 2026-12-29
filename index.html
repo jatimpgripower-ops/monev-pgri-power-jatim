@@ -176,7 +176,7 @@
                 <p class="font-bold text-blue-900">Wilayah Jatim III (Drs. Hariyadi, M.Pd, Dr. Ali Basyah, S.T.,M.Pd., Drs. Hidayat Machruf, M.Pd)</p>
                 <p class="text-xs text-blue-700 mt-0.5">Kota/Kab Madiun, Magetan, Ngawi, Ponorogo, Pacitan, Nganjuk, Jombang, Kab/Kota Mojokerto</p>
               </div>
-              <span class="shrink-0 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">7 Jan 2027 (Kota Mojokerto)</span>
+              <span class="shrink-0 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">Menunggu Jadwal</span>
             </div>
             <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 flex justify-between items-center gap-2">
               <div>
@@ -251,7 +251,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">PGRI Kabupaten/Kota</label>
-            <select id="kabkota" onchange="saveData(); updateMapMarkers();" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></select>
+            <select id="kabkota" onchange="loadFromServerToForm(this.value); saveData(); updateMapMarkers();" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-pgriRoyal outline-none"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Tanggal Pengisian</label>
@@ -715,8 +715,8 @@
     const JATIM_COORDS = {
       "Kab. Banyuwangi": [-8.2215649, 114.3680865], "Kab. Situbondo": [-7.7205989, 114.0007983], "Kab. Bondowoso": [-7.9036777, 113.8248601],
       "Kab. Jember": [-8.133618, 113.7250889], "Kab. Lumajang": [-8.1195503, 113.2257875], "Kab. Probolinggo": [-7.7933546, 113.2905734],
-      "Kota Probolinggo": [-7.7515303,113.2135566], "Kab. Pasuruan": [-7.6748966, 112.9438761], "Kota Pasuruan": [-7.6415191, 112.9119423],
-      "Kota Surabaya": [-7.286163, 112.7350045], "Kab. Sidoarjo": [-7.4486925,112.6940064], "Kab. Gresik": [-7.1603629, 112.6421274],
+      "Kota Probolinggo": [-7.7514867, 113.2136232], "Kab. Pasuruan": [-7.6748966, 112.9438761], "Kota Pasuruan": [-7.6415191, 112.9119423],
+      "Kota Surabaya": [-7.286163, 112.7350045], "Kab. Sidoarjo": [-7.4485167, 112.6941159], "Kab. Gresik": [-7.1603629, 112.6421274],
       "Kab. Bangkalan": [-7.0441518, 112.7375089], "Kab. Sampang": [-7.1875321, 113.2364093], "Kab. Pamekasan": [-7.164865, 113.4767897],
       "Kab. Sumenep": [-7.0165975, 113.879056], "Kab. Lamongan": [-7.1233161, 112.4187486], "Kab. Bojonegoro": [-7.1575274, 111.8820542],
       "Kab. Tuban": [-6.9041384, 112.0790105],
@@ -725,7 +725,7 @@
       "Kab. Nganjuk": [-7.5993724, 111.8953753], "Kab. Jombang": [-7.5539772, 112.2369159], "Kab. Mojokerto": [-7.4938969, 112.438841],
       "Kota Mojokerto": [-7.4695302, 112.4470126],
       "Kab. Malang": [-8.0855329, 112.5887441], "Kota Malang": [-7.9621462, 112.6329113], "Kota Blitar": [-8.1001726, 112.1795857],
-      "Kab. Blitar": [-8.0818771, 112.1952989], "Kab. Tulungagung": [-8.1015349, 111.8969542], "Kab. Trenggalek": [-8.0552689,111.7118117],
+      "Kab. Blitar": [-8.0818771, 112.1952989], "Kab. Tulungagung": [-8.1015349, 111.8969542], "Kab. Trenggalek": [-8.0552996, 111.7117537],
       "Kota Batu": [-7.863885, 112.5392393], "Kota Kediri": [-7.8020186, 112.0085505], "Kab. Kediri": [-7.8124281, 112.0649892]
     };
 
@@ -913,7 +913,7 @@
       });
 
       // --- NODE KHUSUS PUSAT PROVINSI (GRAHA GURU INDONESIA / PGRI JATIM) ---
-      const provCoord = [-7.3073312,112.7346263]; // Jl. A. Yani Wonokromo, Surabaya
+      const provCoord = [-7.3045, 112.7347]; // Jl. A. Yani Wonokromo, Surabaya
       const rowsTahunAktif = Object.values(serverDataMap);
       const jmlLapor = rowsTahunAktif.length;
       let totalTargetJatim = 0;
@@ -1105,6 +1105,64 @@
       const list = REGIONS[w] || [];
       sel.innerHTML = list.map(k => `<option value="${k}" ${k === selectedVal ? 'selected' : ''}>${k}</option>`).join('');
       document.getElementById('dashRegionLabel').textContent = sessionPIN ? (sel.value || 'Pilih Kab/Kota') : 'Mode Publik (Lihat Hasil)';
+    }
+
+    function loadFromServerToForm(kab) {
+      const srv = serverDataMap[kab];
+      if (!srv) return; // Belum ada kiriman dari Kab/Kota ini
+
+      const mapping = {
+        tgl_isi: srv.Tgl_Isi,
+        nama_ketua: srv.Nama_Ketua,
+        ketua_power: srv.Ketua_Power,
+        periode: srv.Periode,
+        jml_cabang: srv.Jml_Cabang,
+        jml_ranting: srv.Jml_Ranting,
+        jml_guru_sasaran: srv.Jml_Guru_Sasaran,
+        nama_petugas: srv.Nama_Petugas,
+        wa_petugas: srv.WA_Petugas,
+        guru_berprestasi: srv.Guru_Berprestasi,
+        isu_guru: srv.Isu_Guru,
+        link_sk: srv.Link_SK,
+        link_proker: srv.Link_Proker,
+        d_cabang_sudah: srv.D_Cabang_Sudah,
+        d_cabang_belum: srv.D_Cabang_Belum,
+        d_kegiatan: srv.D_Kegiatan,
+        d_peserta: srv.D_Peserta,
+        link_jurnal_diseminasi: srv.Link_Jurnal_Diseminasi,
+        p_jml_pelatihan: srv.P_Jml_Pelatihan,
+        p_peserta: srv.P_Peserta,
+        p_praktik: srv.P_Praktik,
+        p_produk: srv.P_Produk,
+        link_jurnal_kka: srv.Link_Jurnal_KKA,
+        t_target_2026: srv.Target_2026,
+        t_realisasi_2026: srv.Realisasi_2026,
+        kendala_desk: srv.Kendala,
+        rtl_desk: srv.RTL,
+        kesimpulan_desk: srv.Kesimpulan,
+        skor_1: srv.Skor_1 || 0,
+        skor_2: srv.Skor_2 || 0,
+        skor_3: srv.Skor_3 || 0,
+        skor_4: srv.Skor_4 || 0,
+        skor_5: srv.Skor_5 || 0,
+        skor_6: srv.Skor_6 || 0,
+        skor_7: srv.Skor_7 || 0,
+        skor_8: srv.Skor_8 || 0
+      };
+
+      Object.keys(mapping).forEach(id => {
+        const el = document.getElementById(id);
+        if (el && mapping[id] !== undefined) el.value = mapping[id];
+      });
+
+      try {
+        experts = srv.Tim_Ahli_JSON ? JSON.parse(srv.Tim_Ahli_JSON) : [];
+      } catch (e) {
+        experts = [];
+      }
+      renderExperts();
+      calculateScore();
+      updateChart();
     }
 
     function addExpertRow(data = { nama: '', cabang: '', ahli: '', wa: '' }) {
