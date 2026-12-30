@@ -101,7 +101,7 @@
       <div class="text-center flex-1">
         <h2 class="text-lg font-extrabold uppercase tracking-wide">Persatuan Guru Republik Indonesia (PGRI) Provinsi Jawa Timur</h2>
         <p class="text-sm font-bold text-pgriRoyal">LAPORAN MONITORING DAN EVALUASI PROGRAM PGRI POWER</p>
-        <p class="text-xs text-slate-600">Berdasarkan Surat Tugas Nomor: 370/Tgs/35/JTI/XXIII/2026 • Periode Rakor: 21–31 Desember 2026</p>
+        <p class="text-xs text-slate-600">Berdasarkan Surat Tugas Nomor: 370/Tgs/35/JTI/XXIII/2026 • Periode Rakor: 21 Des 2026 – 7 Jan 2027</p>
       </div>
       <img src="aset/logo_pgri_power.png" alt="Logo PGRI POWER" class="h-16 w-16 object-contain">
     </div>
@@ -156,7 +156,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Jadwal Wilayah -->
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-          <h2 class="text-base font-bold text-pgriBlue mb-3 flex items-center gap-2">📅 Jadwal Rakor & Monev per Wilayah (21–31 Des 2026)</h2>
+          <h2 class="text-base font-bold text-pgriBlue mb-3 flex items-center gap-2">📅 Jadwal Rakor & Monev per Wilayah (Des 2026 – Jan 2027)</h2>
           <div class="space-y-3 text-sm">
             <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between items-center gap-2">
               <div>
@@ -669,7 +669,7 @@
         <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3 mb-4">
           <div>
             <h2 class="text-lg font-extrabold text-pgriBlue">📸 E. Galeri &amp; Dokumentasi Wilayah — Tahun <span class="label-tahun-aktif">2026</span></h2>
-            <p class="text-xs text-slate-500">Album publik pelaksanaan Rakor &amp; Monev PGRI POWER Jawa Timur (3 foto per wilayah). Ganti <strong>Tahun</strong> di pojok kanan atas untuk melihat arsip 2026–2029.</p>
+            <p class="text-xs text-slate-500">Album publik pelaksanaan Rakor &amp; Monev PGRI POWER Jawa Timur (minimal 3 slot per wilayah, otomatis bertambah jika foto &gt; 3). Ganti <strong>Tahun</strong> di pojok kanan atas untuk melihat arsip 2026–2029.</p>
           </div>
           <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-200">Akses Publik</span>
         </div>
@@ -863,6 +863,7 @@
       } else {
         badge.classList.add('hidden');
         btnLogin.classList.remove('hidden');
+        btnLogout.classList.remove('hidden');
         btnLogout.classList.add('hidden');
       }
 
@@ -1192,7 +1193,6 @@
         't_target_2026', 't_realisasi_2026', 'kendala_desk', 'rtl_desk', 'kesimpulan_desk'
       ];
 
-      // Jika Kab/Kota belum ada datanya di Google Sheets -> kosongkan seluruh form
       if (!srv) {
         fieldIds.forEach(id => {
           const el = document.getElementById(id);
@@ -1215,7 +1215,6 @@
         return;
       }
 
-      // Jika Kab/Kota SUDAH ada datanya -> isi otomatis dari Google Sheets
       const mapping = {
         tgl_isi: srv.Tgl_Isi || '',
         nama_ketua: srv.Nama_Ketua || '',
@@ -1456,17 +1455,17 @@
       location.reload();
     }
 
-    
     // --- DATA ALBUM GALERI (2026-2029) ---
     // Simpan foto landscape (1600px, 300-450KB) di folder: aset/galeri/{tahun}/
+    // Anda bebas menambah lebih dari 3 foto per wilayah; baris baru otomatis terbentuk.
     const GALLERY_DATA = {
       "2026": {
         "Wilayah Jatim I": {
           meta: "30 Des 2026 • Lumajang",
           fotos: [
-          { src: "aset/galeri/2026/jatim1_1.jpg", caption: "Pembukaan Rakor Wilayah Jatim IV", narasi:"Suasana pembukaan dan pemaparan materi Rakor & Evaluasi PGRI POWER Wilayah Jatim I di Lumajang bersama jajaran pengurus dan Koordinator Wilayah." },
-          { src: "aset/galeri/2026/jatim1_2.jpg", caption: "Desk Monev & Validasi", narasi: "Peserta dari 9 Kab/Kota menyimak arahan dan berdiskusi secara berkelompok dalam pengisian serta validasi 8 aspek instrumen e-Monev." },
-          { src: "aset/galeri/2026/jatim1_3.jpg", caption: "Keceriaan Kontingen Situbondo", narasi: "Momen keakraban dan semangat penuh keceriaan dari kontingen PGRI Kabupaten Situbondo di sela kegiatan Rakor & Monev Wilayah Jatim I." }
+            { src: "aset/galeri/2026/jatim1_1.jpg", caption: "Pembukaan Rakor Wilayah Jatim I", narasi: "Suasana pembukaan dan pemaparan materi Rakor & Evaluasi PGRI POWER Wilayah Jatim I di Lumajang bersama jajaran pengurus dan Koordinator Wilayah." },
+            { src: "aset/galeri/2026/jatim1_2.jpg", caption: "Desk Monev & Validasi", narasi: "Peserta dari 9 Kab/Kota menyimak arahan dan berdiskusi secara berkelompok dalam pengisian serta validasi 8 aspek instrumen e-Monev." },
+            { src: "aset/galeri/2026/jatim1_3.jpg", caption: "Keceriaan Kontingen Situbondo", narasi: "Momen keakraban dan semangat penuh keceriaan dari kontingen PGRI Kabupaten Situbondo di sela kegiatan Rakor & Monev Wilayah Jatim I." }
           ]
         },
         "Wilayah Jatim II": {
@@ -1480,12 +1479,11 @@
         "Wilayah Jatim IV": {
           meta: "29 Des 2026 • Kab. Blitar",
           fotos: [
-          { src: "aset/galeri/2026/jatim4_1.jpg", caption: "Pembukaan Rakor Wilayah Jatim IV", narasi: "Suasana pembukaan Rakor & Monev PGRI POWER Wilayah Jatim IV di Srengat Blitar bersama pengurus 9 Kab/Kota." },
-          { src: "aset/galeri/2026/jatim4_2.jpg", caption: "Desk Monev & Validasi", narasi: "Validasi 8 aspek instrumen bersama Koordinator Wilayah." },
-          { src: "aset/galeri/2026/jatim4_3.jpg", caption: "Foto Bersama", narasi: "Foto bersama seluruh peserta dan tim validator Wilayah Jatim IV." },
-		  { src: "aset/galeri/2026/jatim4_4.jpg", caption: "Delegasi PGRI Kota Blitar", narasi: "Perwakilan PGRI Kota Blitar berfoto bersama usai sesi Rakor & Monev Wilayah IV (1 rekan belum sempat masuk frame)" }
-
-	]
+            { src: "aset/galeri/2026/jatim4_1.jpg", caption: "Pembukaan Rakor Wilayah Jatim IV", narasi: "Suasana pembukaan Rakor & Monev PGRI POWER Wilayah Jatim IV di Srengat Blitar bersama pengurus 9 Kab/Kota." },
+            { src: "aset/galeri/2026/jatim4_2.jpg", caption: "Desk Monev & Validasi", narasi: "Validasi 8 aspek instrumen bersama Koordinator Wilayah." },
+            { src: "aset/galeri/2026/jatim4_3.jpg", caption: "Foto Bersama", narasi: "Foto bersama seluruh peserta dan tim validator Wilayah Jatim IV." },
+            { src: "aset/galeri/2026/jatim4_4.jpg", caption: "Delegasi PGRI Kota Blitar", narasi: "Perwakilan PGRI Kota Blitar berfoto bersama usai sesi Rakor & Monev Wilayah IV (1 rekan belum sempat masuk frame)." }
+          ]
         }
       },
       "2027": {
@@ -1518,8 +1516,9 @@
         const info = yearData[wil] || { meta: `Tahun ${currentYear}`, fotos: [] };
         const color = REGION_COLORS[wil] || '#1D4ED8';
         const fotos = Array.isArray(info.fotos) ? info.fotos : [];
+        const totalSlots = Math.max(3, fotos.length);
 
-        const slots = [0, 1, 2].map(idx => {
+        const slots = Array.from({ length: totalSlots }, (_, idx) => {
           const f = fotos[idx];
           if (!f) {
             return `
